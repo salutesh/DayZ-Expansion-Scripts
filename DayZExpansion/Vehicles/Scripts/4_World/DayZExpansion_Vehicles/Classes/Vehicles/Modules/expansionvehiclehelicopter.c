@@ -289,242 +289,241 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 	static float REFERENCE_MASS = 1700;  //! MH6
 	static float REFERENCE_BOUNDING_RADIUS = 8.07054;  //! MH6
 
-	static bool s_UseLegacyFlightModel;
-	static ExpansionHelicopterSimulationMode s_SimulationMode = ExpansionHelicopterSimulationMode.RotorDisk;  //! Client only
-	ExpansionHelicopterSimulationMode m_SimulationMode;  //! Client & server
-	static ExpansionHelicopterSimulationAirFrictionMode s_AirFrictionMode = ExpansionHelicopterSimulationAirFrictionMode.Balanced;  //! Client only
-	ExpansionHelicopterSimulationAirFrictionMode m_AirFrictionMode;  //! Client & server
-	static vector s_AirFriction = "0.9 0.12 0.35";
-	vector m_AirFriction;
-	static bool s_RBS;  //! Client only
-	bool m_RBS;  //! Client & server
-	static bool s_AutoCollective;  //! Client only
-	bool m_AutoCollective;  //! Client & server
-	static bool s_AutoTrim = true;  //! Client only
-	bool m_AutoTrim = true;  //! Client & server
-	static bool s_TranslatingTendency;  //! Client only
-	bool m_TranslatingTendency;  //! Client & server
-	static bool s_RotorDiskInertia = true;  //! Client only
-	bool m_RotorDiskInertia = true;  //! Client & server
+	protected static ExpansionHelicopterSimulationMode s_SimulationMode = ExpansionHelicopterSimulationMode.RotorDisk;  //! Client only
+	protected ExpansionHelicopterSimulationMode m_SimulationMode;  //! Client & server
+	protected static ExpansionHelicopterSimulationAirFrictionMode s_AirFrictionMode = ExpansionHelicopterSimulationAirFrictionMode.Balanced;  //! Client only
+	protected ExpansionHelicopterSimulationAirFrictionMode m_AirFrictionMode;  //! Client & server
+	protected static vector s_AirFriction = "0.9 0.12 0.35";
+	protected vector m_AirFriction;
+	protected static bool s_RBS;  //! Client only
+	protected bool m_RBS;  //! Client & server
+	protected static bool s_AutoCollective;  //! Client only
+	protected bool m_AutoCollective;  //! Client & server
+	protected static bool s_AutoTrim = true;  //! Client only
+	protected bool m_AutoTrim = true;  //! Client & server
+	protected static bool s_TranslatingTendency;  //! Client only
+	protected bool m_TranslatingTendency;  //! Client & server
+	protected static bool s_RotorDiskInertia = true;  //! Client only
+	protected bool m_RotorDiskInertia = true;  //! Client & server
 
-	ExpansionHelicopterScript m_Helicopter;
+	protected ExpansionHelicopterScript m_Helicopter;
 
-	bool m_Initialized;
+	protected bool m_Initialized;
 
 	// the rotor speeds for the drag of the helicopter when going down while the engine is turned off
-	float m_MinAutoRotateSpeed; // (m/s)
-	float m_MaxAutoRotateSpeed; // (m/s)
+	protected float m_MinAutoRotateSpeed; // (m/s)
+	protected float m_MaxAutoRotateSpeed; // (m/s)
 
 	// Coefficient for cyclic control
-	float m_BodyFrictionCoef;
-	float m_LiftForceCoef;
+	protected float m_BodyFrictionCoef;
+	protected float m_LiftForceCoef;
 
 	// Coefficient for cyclic control
-	float m_CyclicForceCoef;
+	protected float m_CyclicForceCoef;
 
 	// the rotation at which the forward cyclic moves (pitch)
-	int   m_CyclicForwardControlCount;
-	float m_CyclicForwardControlFluid[MAX_CYCLIC_CONTROL_POINTS];
-	float m_CyclicForwardControlDelta[MAX_CYCLIC_CONTROL_POINTS];
-	float m_CyclicForwardMax;	// (m) per tick
-	float m_CyclicForwardCoef;	// Coefficient for forward cyclic
+	protected int   m_CyclicForwardControlCount;
+	protected float m_CyclicForwardControlFluid[MAX_CYCLIC_CONTROL_POINTS];
+	protected float m_CyclicForwardControlDelta[MAX_CYCLIC_CONTROL_POINTS];
+	protected float m_CyclicForwardMax;	// (m) per tick
+	protected float m_CyclicForwardCoef;	// Coefficient for forward cyclic
 
 	// the rotation at which the side cyclic moves (roll)
-	int   m_CyclicSideControlCount;
-	float m_CyclicSideControlFluid[MAX_CYCLIC_CONTROL_POINTS];
-	float m_CyclicSideControlDelta[MAX_CYCLIC_CONTROL_POINTS];
-	float m_CyclicSideMax;	 // (m)
-	float m_CyclicSideCoef;	 // Coefficient for side cyclic
+	protected int   m_CyclicSideControlCount;
+	protected float m_CyclicSideControlFluid[MAX_CYCLIC_CONTROL_POINTS];
+	protected float m_CyclicSideControlDelta[MAX_CYCLIC_CONTROL_POINTS];
+	protected float m_CyclicSideMax;	 // (m)
+	protected float m_CyclicSideCoef;	 // Coefficient for side cyclic
 
 	// the rotation at which the anti torque moves (yaw)
-	float m_AntiTorqueSpeed; // (m/s)
-	float m_AntiTorqueMax;	 // (m)
+	protected float m_AntiTorqueSpeed; // (m/s)
+	protected float m_AntiTorqueMax;	 // (m)
 
-	float m_BankForceCoef = 0.7;
-	float m_TailForceCoef = 8.0;
+	protected float m_BankForceCoef = 0.7;
+	protected float m_TailForceCoef = 8.0;
 
 	// the time it takes for the engine to startup
-	float m_EngineStartDuration; // (s)
+	protected float m_EngineStartDuration; // (s)
 
-	vector m_LinearFrictionCoef;
-	float m_AngularFrictionCoef;
+	protected vector m_LinearFrictionCoef;
+	protected float m_AngularFrictionCoef;
 
 	// Lift factor (taken from Arma 2 config)
-	int m_MaxFlightEnvelope = 15;
-	float m_FlightEnvelope[15] = {0.0, 0.2, 0.9, 2.1, 2.5, 3.3, 3.5, 3.6, 3.7, 3.8, 3.8, 3.0, 0.9, 0.7, 0.5};
+	protected int m_MaxFlightEnvelope = 15;
+	protected float m_FlightEnvelope[15] = {0.0, 0.2, 0.9, 2.1, 2.5, 3.3, 3.5, 3.6, 3.7, 3.8, 3.8, 3.0, 0.9, 0.7, 0.5};
 
 	//! A3-style ETL (effective translational lift) curve: hover (low) -> transitional (16-24kt) -> full ETL -> high-speed parasite drag. Scaled to match original magnitude.
-	float m_FlightEnvelope_ETL[15] = {0.2, 0.5, 1.1, 1.8, 2.2, 2.8, 3.2, 3.5, 3.6, 3.7, 3.8, 3.2, 2.4, 1.8, 1.2};
+	protected float m_FlightEnvelope_ETL[15] = {0.2, 0.5, 1.1, 1.8, 2.2, 2.8, 3.2, 3.5, 3.6, 3.7, 3.8, 3.2, 2.4, 1.8, 1.2};
 
-	float m_RotorSpeed;
-	float m_RotorSpeedTarget;
+	protected float m_RotorSpeed;
+	protected float m_RotorSpeedTarget;
 
-	float m_CollectiveInput;
-	float m_Collective;
-	float m_CollectiveTarget;
-	float m_CollectiveDelta;
-	float m_CollectiveDeltaInterpolated;
-	float m_CollectiveInterpolated;
+	protected float m_CollectiveInput;
+	protected float m_Collective;
+	protected float m_CollectiveTarget;
+	protected float m_CollectiveDelta;
+	protected float m_CollectiveDeltaInterpolated;
+	protected float m_CollectiveInterpolated;
 
-	float m_AntiTorque;
-	float m_AntiTorqueTarget;
+	protected float m_AntiTorque;
+	protected float m_AntiTorqueTarget;
 
-	float m_TailRotateFactor;
+	protected float m_TailRotateFactor;
 
-	float m_Bank;
+	protected float m_Bank;
 
-	float m_Hydraulic = 1.0;
-	float m_HydraulicPrev = -1.0; //! Set to -1 to ensure the coefficients are updated before first simulation
+	protected float m_Hydraulic = 1.0;
+	protected float m_HydraulicPrev = -1.0; //! Set to -1 to ensure the coefficients are updated before first simulation
 
-	float m_CyclicForward;
-	float m_CyclicForwardTarget;
-	float m_CyclicForwardHydraulicCoef;
-	float m_CyclicForwardInput;
+	protected float m_CyclicForward;
+	protected float m_CyclicForwardTarget;
+	protected float m_CyclicForwardHydraulicCoef;
+	protected float m_CyclicForwardInput;
 
-	float m_CyclicSide;
-	float m_CyclicSideTarget;
-	float m_CyclicSideHydraulicCoef;
-	float m_CyclicSideInput;
+	protected float m_CyclicSide;
+	protected float m_CyclicSideTarget;
+	protected float m_CyclicSideHydraulicCoef;
+	protected float m_CyclicSideInput;
 
-	float m_CyclicForwardTrim;
-	float m_CyclicBackwardTrim;
-	float m_CyclicLeftTrim;
-	float m_CyclicRightTrim;
-	float m_AntiTorqueLeftTrim;
-	float m_AntiTorqueRightTrim;
+	protected float m_CyclicForwardTrim;
+	protected float m_CyclicBackwardTrim;
+	protected float m_CyclicLeftTrim;
+	protected float m_CyclicRightTrim;
+	protected float m_AntiTorqueLeftTrim;
+	protected float m_AntiTorqueRightTrim;
 
-	bool m_CyclicForwardTrimTransitional;
-	bool m_CyclicBackwardTrimTransitional;
-	bool m_CyclicLeftTrimTransitional;
-	bool m_CyclicRightTrimTransitional;
-	bool m_AntiTorqueLeftTrimTransitional;
-	bool m_AntiTorqueRightTrimTransitional;
+	protected bool m_CyclicForwardTrimTransitional;
+	protected bool m_CyclicBackwardTrimTransitional;
+	protected bool m_CyclicLeftTrimTransitional;
+	protected bool m_CyclicRightTrimTransitional;
+	protected bool m_AntiTorqueLeftTrimTransitional;
+	protected bool m_AntiTorqueRightTrimTransitional;
 
-	float m_AutoHoverAltitude;
-	bool m_AutoHover;
-	bool m_OverrideTailForce;
+	protected float m_AutoHoverAltitude;
+	protected bool m_AutoHover;
+	protected bool m_OverrideTailForce;
 
-	bool m_IsFreeLook = true;
-	bool m_IsFreeLookModifier;
-	bool m_WasFreeLookPressed;
-	float m_VertSens = 1.0;
-	float m_HorzSens = 1.0;
+	protected bool m_IsFreeLook = true;
+	protected bool m_IsFreeLookModifier;
+	protected bool m_WasFreeLookPressed;
+	protected float m_VertSens = 1.0;
+	protected float m_HorzSens = 1.0;
 
-	vector m_AutoHoverSpeed;
-	vector m_AutoHoverSpeedTarget;
+	protected vector m_AutoHoverSpeed;
+	protected vector m_AutoHoverSpeedTarget;
 
-	float m_SurfaceY;
-	bool m_Hit;
-	Object m_HitObject;
-	vector m_HitPosition;
-	vector m_HitNormal;
-	float m_HitFraction;
+	protected float m_SurfaceY;
+	protected bool m_Hit;
+	protected Object m_HitObject;
+	protected vector m_HitPosition;
+	protected vector m_HitNormal;
+	protected float m_HitFraction;
 
-	vector m_WindSpeedSync;
+	protected vector m_WindSpeedSync;
 
-	bool m_EnableWind;
-	bool m_EnableMainRotorDamage;
-	bool m_EnableTailRotorDamage;
-	bool m_EnableHelicopterExplosions;
+	protected bool m_EnableWind;
+	protected bool m_EnableMainRotorDamage;
+	protected bool m_EnableTailRotorDamage;
+	protected bool m_EnableHelicopterExplosions;
 
-	float m_RotorAnimationPosition;
+	protected float m_RotorAnimationPosition;
 
-	float m_WaterVolume;
-	float m_TotalVolume;
+	protected float m_WaterVolume;
+	protected float m_TotalVolume;
 
-	autoptr NoiseParams m_NoiseParams;
-	Particle m_DustParticle;
-	Particle m_WaterParticle;
+	protected autoptr NoiseParams m_NoiseParams;
+	protected Particle m_DustParticle;
+	protected Particle m_WaterParticle;
 
-	ref ExpansionHelicopterScriptRotor m_Main;
-	ref ExpansionHelicopterScriptRotor m_Tail;
+	protected ref ExpansionHelicopterScriptRotor m_Main;
+	protected ref ExpansionHelicopterScriptRotor m_Tail;
 
-	ref ExpansionInterpolatedInput m_Input_CollectiveUp;
-	ref ExpansionInterpolatedInput m_Input_CollectiveDown;
-	ref ExpansionInterpolatedInput m_Input_CollectiveAnalogueUp;
-	ref ExpansionInterpolatedInput m_Input_CollectiveAnalogueDown;
-	bool m_UseAnalogueCollective;
+	protected ref ExpansionInterpolatedInput m_Input_CollectiveUp;
+	protected ref ExpansionInterpolatedInput m_Input_CollectiveDown;
+	protected ref ExpansionInterpolatedInput m_Input_CollectiveAnalogueUp;
+	protected ref ExpansionInterpolatedInput m_Input_CollectiveAnalogueDown;
+	protected bool m_UseAnalogueCollective;
 
-	ref ExpansionInterpolatedInput m_Input_AntiTorqueLeft;
-	ref ExpansionInterpolatedInput m_Input_AntiTorqueRight;
+	protected ref ExpansionInterpolatedInput m_Input_AntiTorqueLeft;
+	protected ref ExpansionInterpolatedInput m_Input_AntiTorqueRight;
 
-	ref ExpansionInterpolatedInput m_Input_CyclicForward;
-	ref ExpansionInterpolatedInput m_Input_CyclicBackward;
+	protected ref ExpansionInterpolatedInput m_Input_CyclicForward;
+	protected ref ExpansionInterpolatedInput m_Input_CyclicBackward;
 
-	ref ExpansionInterpolatedInput m_Input_CyclicLeft;
-	ref ExpansionInterpolatedInput m_Input_CyclicRight;
+	protected ref ExpansionInterpolatedInput m_Input_CyclicLeft;
+	protected ref ExpansionInterpolatedInput m_Input_CyclicRight;
 
-	float m_RoughLandingVerticalSpeedThreshold;
+	protected float m_RoughLandingVerticalSpeedThreshold;
 
 	//! Engine governor
-	float m_EnginePower = 373000.0;  //! watts (~500 hp)
-	float m_MaxEngineTorque = 8915.609756;  //! m_EnginePower / m_MainRotorOmegaNominal
+	protected float m_EnginePower = 373000.0;  //! watts (~500 hp)
+	protected float m_MaxEngineTorque = 8915.609756;  //! m_EnginePower / m_MainRotorOmegaNominal
 	//float m_GovernorGain = 4262.096371;  //! m_MaxEngineTorque / (m_MainRotorOmegaNominal * 0.05);  //! Corrects a 5% RPM droop quickly
-	float m_GovernorIntegral;
-	float m_EngineTorque;
+	protected float m_GovernorIntegral;
+	protected float m_EngineTorque;
 
 	//! Vortex Ring State (VRS) - thrust loss when descending into own downwash
-	float m_VRSDescentThreshold = 4.75;   //! m/s (~935 fpm) - VRS begins
-	float m_VRSDescentDeep = 9.5;        //! m/s (~1870 fpm) - deep VRS
-	float m_VRSAirspeedThreshold = 8.0;  //! m/s (~16kt) - below ETL, VRS possible
-	float m_VRSThrustLossMax = 0.55;    //! Max thrust reduction in deep VRS (55% loss)
-	float m_VRSSeverity;
-	float m_VRSBeginAltitude;
+	protected float m_VRSDescentThreshold = 4.75;   //! m/s (~935 fpm) - VRS begins
+	protected float m_VRSDescentDeep = 9.5;        //! m/s (~1870 fpm) - deep VRS
+	protected float m_VRSAirspeedThreshold = 8.0;  //! m/s (~16kt) - below ETL, VRS possible
+	protected float m_VRSThrustLossMax = 0.55;    //! Max thrust reduction in deep VRS (55% loss)
+	protected float m_VRSSeverity;
+	protected float m_VRSBeginAltitude;
 
 	//! Ground Effect - within ~1 rotor diameter (MH-6 ~8m dia, use bounding radius)
-	float m_GroundEffectRadius = 1.2;    //! Multiplier of bounding radius for ground effect zone
-	float m_GroundEffectMax = 1.3;     //! Max lift boost in ground effect
+	protected float m_GroundEffectRadius = 1.2;    //! Multiplier of bounding radius for ground effect zone
+	protected float m_GroundEffectMax = 1.3;     //! Max lift boost in ground effect
 
 	//! Translating Tendency - lateral drift in hover (tail rotor thrust)
-	float m_TranslatingTendencyCoef = 0.27;  //! Rightward drift when hovering
+	protected float m_TranslatingTendencyCoef = 0.27;  //! Rightward drift when hovering
 
 	//! Retreating Blade Stall (RBS) - lift loss and instability driven by advance ratio
-	float m_RetreatingBladeStallLiftLoss = 0.35;  //! Max lift reduction at extreme overspeed
-	float m_RetreatingBladeStallRollCoef = 0.22;  //! Roll toward retreating (left for CCW main rotor, right for CW) side - instability
-	float m_RetreatingBladeStallPitchCoef = 0.18;  //! Nose pitch-up tendency
-	float m_RetreatingBladeStallDragCoef = 0.6;   //! Extra parasite drag when stalled (form drag from separated flow, 0-60% at full RBS)
-	float m_RBSSeverity;
+	protected float m_RetreatingBladeStallLiftLoss = 0.35;  //! Max lift reduction at extreme overspeed
+	protected float m_RetreatingBladeStallRollCoef = 0.22;  //! Roll toward retreating (left for CCW main rotor, right for CW) side - instability
+	protected float m_RetreatingBladeStallPitchCoef = 0.18;  //! Nose pitch-up tendency
+	protected float m_RetreatingBladeStallDragCoef = 0.6;   //! Extra parasite drag when stalled (form drag from separated flow, 0-60% at full RBS)
+	protected float m_RBSSeverity;
 
 	//! Rotor-disk / blade-element model (A3 RotorLib-style)
-	float m_MainRotorRadius = 4.9;        //! MH-6 rotor radius [m]
-	float m_MainRotorBlades = 4;
-	float m_MainRotorTipSpeed = 205.0;   //! m/s at 100% RPM
-	float m_MainRotorChord = 0.35;       //! Blade chord [m]
-	float m_MainRotorInertia = 275.0;  //! Inertia of blades + hub in kg*m^2, rotorBlades*(1/3)*bladeMass*rotorRadius^2, estimated MH-6 value
-	float m_MainRotorOmegaNominal = 41.836735;  //! rad/s (m_MainRotorTipSpeed / m_MainRotorRadius)
-	float m_MainRotorOmega;  //! rad/s
-	float m_MainRotorTorque;  //! Nm
-	float m_BladeLiftSlope = 5.7;        //! Effective Cl/rad (2*pi with tip loss)
-	float m_BladeStallAngle = 0.2;      //! rad (~11 deg)
-	float m_BladeStallDrag = 0.05;       //! Extra Cd when stalled
-	float m_RotorDiskThrustScale = 0.13; //! Tune to match hover (blade-element magnitude)
+	protected float m_MainRotorRadius = 4.9;        //! MH-6 rotor radius [m]
+	protected float m_MainRotorBlades = 4;
+	protected float m_MainRotorTipSpeed = 205.0;   //! m/s at 100% RPM
+	protected float m_MainRotorChord = 0.35;       //! Blade chord [m]
+	protected float m_MainRotorInertia = 275.0;  //! Inertia of blades + hub in kg*m^2, rotorBlades*(1/3)*bladeMass*rotorRadius^2, estimated MH-6 value
+	protected float m_MainRotorOmegaNominal = 41.836735;  //! rad/s (m_MainRotorTipSpeed / m_MainRotorRadius)
+	protected float m_MainRotorOmega;  //! rad/s
+	protected float m_MainRotorTorque;  //! Nm
+	protected float m_BladeLiftSlope = 5.7;        //! Effective Cl/rad (2*pi with tip loss)
+	protected float m_BladeStallAngle = 0.2;      //! rad (~11 deg)
+	protected float m_BladeStallDrag = 0.05;       //! Extra Cd when stalled
+	protected float m_RotorDiskThrustScale = 0.13; //! Tune to match hover (blade-element magnitude)
 	//! Collective pitch values tweaked for MH6 to give up to ~15 m/s ascent/decsent rate
-	float m_CollectivePitchAtFull = 0.15;   //! Collective pitch [rad] at m_Collective = 1.0
-	float m_CollectivePitchAtMin = 0.0015; //! Collective pitch [rad] at m_Collective <= 0
-	float m_RotorDiskPitchMomentGain = 0.04;
-	float m_RotorDiskRollMomentGain = 0.03;
+	protected float m_CollectivePitchAtFull = 0.15;   //! Collective pitch [rad] at m_Collective = 1.0
+	protected float m_CollectivePitchAtMin = 0.0015; //! Collective pitch [rad] at m_Collective <= 0
+	protected float m_RotorDiskPitchMomentGain = 0.04;
+	protected float m_RotorDiskRollMomentGain = 0.03;
 
-	float m_InducedPitchMoment;
-	float m_InducedRollMoment;
-	bool m_UseCyclicDiskMoments = true;
-	float m_CyclicPitchMoment;
-	float m_CyclicRollMoment;
+	protected float m_InducedPitchMoment;
+	protected float m_InducedRollMoment;
+	protected bool m_UseCyclicDiskMoments = true;
+	protected float m_CyclicPitchMoment;
+	protected float m_CyclicRollMoment;
 
-	float m_RotorDiskForwardInertia;
-	float m_RotorDiskForwardInertiaVel[1];
-	float m_RotorDiskSideInertia;
-	float m_RotorDiskSideInertiaVel[1];
+	protected float m_RotorDiskForwardInertia;
+	protected float m_RotorDiskForwardInertiaVel[1];
+	protected float m_RotorDiskSideInertia;
+	protected float m_RotorDiskSideInertiaVel[1];
 
-	float m_ThrustTiltCoef = 0.2;          //! Thrust vector tilt with disk lead
-	vector m_ThrustDir;
+	protected float m_ThrustTiltCoef = 0.2;          //! Thrust vector tilt with disk lead
+	protected vector m_ThrustDir;
 
 	//! Disk loading (power droop at high collective)
-	float m_CollectiveLoadCoef = 0.05;
+	protected float m_CollectiveLoadCoef = 0.05;
 
 	//! Wobble during hover/low speed flight
-	float m_WobbleFrequencyScale = 2.15;
-	float m_WobbleIntensityScale = 0.3;
-	float m_HoverTimeTracker = 0.0;
+	protected float m_WobbleFrequencyScale = 2.15;
+	protected float m_WobbleIntensityScale = 0.3;
+	protected float m_HoverTimeTracker = 0.0;
 
 	void ExpansionVehicleHelicopter(EntityAI vehicle)
 	{
@@ -914,6 +913,120 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 				s_AutoCollective = false;
 				break;
 		}
+	}
+
+	bool IsInitialized()
+	{
+		return m_Initialized;
+	}
+
+	ExpansionHelicopterSimulationMode GetSimulationMode()
+	{
+		return m_SimulationMode;
+	}
+
+	ExpansionHelicopterSimulationAirFrictionMode GetAirFrictionMode()
+	{
+		return m_AirFrictionMode;
+	}
+
+	bool GetAutoTrim()
+	{
+		return m_AutoTrim;
+	}
+
+	void ForceRotorSpeedFull()
+	{
+		m_RotorSpeed = 1.0;
+	}
+
+	//! Only while engine off
+	void SetRotorSpeed(float rotorSpeed)
+	{
+		if (m_RotorSpeedTarget == 0)
+			m_RotorSpeed = rotorSpeed;
+	}
+
+	float GetRotorSpeed()
+	{
+		return m_RotorSpeed;
+	}
+
+	float GetRotorSpeedTarget()
+	{
+		return m_RotorSpeedTarget;
+	}
+
+	void HandleRotorContact()
+	{
+		m_RotorSpeed *= 0.97;  //! Rotor grinds to a halt (irrespective if main rotor dmg is enabled)
+	}
+
+	float GetVRSSeverity()
+	{
+		return m_VRSSeverity;
+	}
+
+	float GetRBSSeverity()
+	{
+		return m_RBSSeverity;
+	}
+
+	float GetCollectiveLoadCoef()
+	{
+		return m_CollectiveLoadCoef;
+	}
+
+	bool IsTrimSet()
+	{
+		float trim;
+
+		trim += m_CyclicForwardTrim;
+		trim += m_CyclicBackwardTrim;
+		trim += m_CyclicLeftTrim;
+		trim += m_CyclicRightTrim;
+		trim += m_AntiTorqueLeftTrim;
+		trim += m_AntiTorqueRightTrim;
+
+		if (trim != 0)
+			return true;
+
+		return false;
+	}
+
+	float GetEngineTorque()
+	{
+		return m_EngineTorque;
+	}
+
+	float GetMaxEngineTorque()
+	{
+		return m_MaxEngineTorque;
+	}
+
+	float GetSurfaceY()
+	{
+		return m_SurfaceY;
+	}
+
+	float GetCollectiveTarget()
+	{
+		return m_CollectiveTarget;
+	}
+
+	float GetCollective()
+	{
+		return m_Collective;
+	}
+
+	float GetCollectiveInterpolated()
+	{
+		return m_CollectiveInterpolated;
+	}
+
+	float GetAutoHoverAltitude()
+	{
+		return m_AutoHoverAltitude;
 	}
 
 #ifndef DAYZ_1_27
@@ -1491,16 +1604,48 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		float modelSize = pState.m_BoundingRadius * 1.5;
 		modelSize += 15.0;
 
-		vector start = pState.m_Transform[3];
-		vector end = pState.m_Transform[3] - Vector(0, modelSize, 0);
+		vector position = pState.m_Transform[3];
+		vector start = position;
+		vector end = position - Vector(0, modelSize, 0);
 
 		int component;
 		set<Object> results = new set<Object>;
-		m_Hit = DayZPhysics.RaycastRV(start, end, m_HitPosition, m_HitNormal, component, results, null, m_Vehicle, false, false, ObjIntersectView, 0.0);
+		Object tow;
+		if (m_Helicopter.m_ExpansionTow)
+			tow = m_Helicopter.m_ExpansionTow.GetTowedEntity();
+
+		m_Hit = DayZPhysics.RaycastRV(start, end, m_HitPosition, m_HitNormal, component, results, tow, m_Vehicle, false, false, ObjIntersectGeom, 0.0);
 		if (m_Hit)
+		{
+			foreach (Object obj: results)
+			{
+				vector boundingBox[2];
+				float boundingRadius = obj.ClippingInfo(boundingBox);
+				if (boundingRadius < pState.m_BoundingRadius)
+				{
+					//! Ignore object if its bounding radius is smaller than that of heli
+					start = m_HitPosition;
+					end = m_HitPosition - Vector(0, modelSize, 0);
+					m_Hit = DayZPhysics.RaycastRV(start, end, m_HitPosition, m_HitNormal, component, results, tow, obj, false, false, ObjIntersectGeom, 0.0);
+					if (!m_Hit)
+					{
+						float surfaceY = g_Game.SurfaceY(position[0], position[2]);
+						if (surfaceY > end[1])
+						{
+							m_Hit = true;
+							m_HitPosition = start;
+							m_HitPosition[1] = surfaceY;
+						}
+					}
+				}
+			}
+
 			m_HitFraction = ExpansionMath.LinearConversion(start[1], end[1], m_HitPosition[1], 0.0, 1.0);
+		}
 		else
+		{
 			m_HitFraction = 0;
+		}
 
 	#ifndef SERVER
 		if (m_EnableWind)
@@ -1510,7 +1655,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 			if (m_Hit)
 			{
 
-				float distance = pState.m_Transform[3][1] - m_HitPosition[1];
+				float distance = position[1] - m_HitPosition[1];
 
 				vector bbox[2];
 				distance /= ((pState.m_BoundingRadius * 1.5) + 10.0);
@@ -1852,7 +1997,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		// see the speed at which we are free falling
 		vector up = pState.m_Transform[1];
 		float upSign = Math.Sign(up[1]);
-		float goingDown = Math.Clamp((descentRate * upSign - m_MinAutoRotateSpeed) / (m_MaxAutoRotateSpeed - m_MinAutoRotateSpeed), 0, 1);
+		float goingDown = GetAutoRotateSpeed(descentRate, upSign);
 		float brakeRotor = Math.Max(Math.Max(m_Collective * 0.2, 0), -goingDown);
 
 		float collectiveLoad;
@@ -1890,6 +2035,17 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 			}
 		}
 
+		float additionalMass = pState.m_AdditionalMass;
+
+		if (m_Helicopter.m_ExpansionTow)
+		{
+			EntityAI towedEntity = m_Helicopter.m_ExpansionTow.GetTowedEntity();
+			if (towedEntity)
+				additionalMass += pState.ComputeTotalMass(towedEntity);
+		}
+
+		collectiveLoad = Math.Lerp(collectiveLoad, m_CollectiveLoadCoef, Math.Min(additionalMass / pState.m_Mass, 1.0));
+
 		// https://en.wikipedia.org/wiki/Autorotation (https://en.wikipedia.org/wiki/Autorotation#/media/File:Airflow_in_auto-2.jpg)
 		// only in effect if the heli is falling down and the rotor is turn off
 		if (goingDown > 0 && m_RotorSpeedTarget < 0.1)
@@ -1901,7 +2057,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 			change = m_RotorSpeedTarget - m_RotorSpeed;
 		}
 
-		change = Math.Clamp(change, (-0.025 - (brakeRotor * 0.35)) * pDt, m_EngineStartDuration * pDt);
+		change = GetRotorSpeedChange(change, brakeRotor, pDt);
 		m_RotorSpeed = Math.Clamp(m_RotorSpeed + change, 0, 1.0 - collectiveLoad);
 
 		m_CollectiveDelta = (m_CollectiveTarget - m_Collective) * m_RotorSpeed * m_RotorSpeed;
@@ -1975,6 +2131,17 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 
 		pState.m_Force += force;
 		pState.m_Torque += torque;
+	}
+
+	//! Get relative autorotation speed. 0..1
+	float GetAutoRotateSpeed(float descentRate, float upSign)
+	{
+		return Math.Clamp((descentRate * upSign - m_MinAutoRotateSpeed) / (m_MaxAutoRotateSpeed - m_MinAutoRotateSpeed), 0, 1);
+	}
+
+	float GetRotorSpeedChange(float change, float brakeRotor, float pDt)
+	{
+		return Math.Clamp(change, (-0.025 - (brakeRotor * 0.35)) * pDt, m_EngineStartDuration * pDt);
 	}
 
 	void Simulate_Legacy(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, out float rbsSeverity)
@@ -2550,12 +2717,12 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		 //! Ideal induced velocity for hover, from momentum theory: vi = sqrt(T / (2 * rho * A))
 		 //! T = weight = mass * gravity. A = rotor disk area = pi * r^2. rho = air density.
 		float _2rhoA = Get2RhoA();
-		float viHoverRef = Math.Sqrt((REFERENCE_MASS * Physics.STANDARD_GRAVITY) / _2rhoA);
+		float viHoverRef = Math.Sqrt(((REFERENCE_MASS + pState.m_AdditionalMass) * Physics.STANDARD_GRAVITY) / _2rhoA);
 		//! Scaling reference mass gives the expected vi for OGE hover for the three main types of helicopter
 		//! i.e. light = ~9.5 m/s, medium = ~11.8 m/s, heavy = ~13.02 m/s,
 		//! close to real-world values for MH-6 (9-12 m/s), UH-1H (11.5-12.5 m/s) and Merlin (12-14 m/s)
 		//! We use this to calculate more accurate ETL than using one reference value for all helis
-		float viHover = Math.Sqrt((REFERENCE_MASS * radiusScale * Physics.STANDARD_GRAVITY) / _2rhoA);
+		float viHover = Math.Sqrt(((REFERENCE_MASS + pState.m_AdditionalMass) * radiusScale * Physics.STANDARD_GRAVITY) / _2rhoA);
 		float vi = viHover * rotorAuthority;
 
 		//! Correction factor for ETL to match A3
@@ -3437,6 +3604,11 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		return m_AutoHover;
 	}
 
+	bool IsAutoCollective()
+	{
+		return m_AutoCollective;
+	}
+
 	void SwitchAutoHover()
 	{
 #ifdef EXPANSIONTRACE
@@ -3561,6 +3733,108 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		instance.Add("Lift Force Coef", m_LiftForceCoef);
 
 		return true;
+	}
+#endif
+
+#ifdef DIAG_DEVELOPER
+	static void Diag_SetSimulationMode(ExpansionHelicopterSimulationMode mode)
+	{
+		s_SimulationMode = mode;
+	}
+
+	static ExpansionHelicopterSimulationMode Diag_GetSimulationMode()
+	{
+		return s_SimulationMode;
+	}
+
+	static void Diag_SetAirFrictionMode(ExpansionHelicopterSimulationAirFrictionMode mode)
+	{
+		s_AirFrictionMode = mode;
+	}
+
+	static ExpansionHelicopterSimulationAirFrictionMode Diag_GetAirFrictionMode()
+	{
+		return s_AirFrictionMode;
+	}
+
+	static void Diag_SetAirFrictionX(float x)
+	{
+		s_AirFriction[0] = x;
+	}
+
+	static float Diag_GetAirFrictionX()
+	{
+		return s_AirFriction[0];
+	}
+
+	static void Diag_SetAirFrictionY(float y)
+	{
+		s_AirFriction[1] = y;
+	}
+
+	static float Diag_GetAirFrictionY()
+	{
+		return s_AirFriction[1];
+	}
+
+	static void Diag_SetAirFrictionZ(float z)
+	{
+		s_AirFriction[2] = z;
+	}
+
+	static float Diag_GetAirFrictionZ()
+	{
+		return s_AirFriction[2];
+	}
+
+	static void Diag_SetRBS(bool rbs)
+	{
+		s_RBS = rbs;
+	}
+
+	static bool Diag_GetRBS()
+	{
+		return s_RBS;
+	}
+
+	static void Diag_SetAutoCollective(bool autoCollective)
+	{
+		s_AutoCollective = autoCollective;
+	}
+
+	static bool Diag_GetAutoCollective()
+	{
+		return s_AutoCollective;
+	}
+
+	static void Diag_SetAutoTrim(bool autoTrim)
+	{
+		s_AutoTrim = autoTrim;
+	}
+
+	static bool Diag_GetAutoTrim()
+	{
+		return s_AutoTrim;
+	}
+
+	static void Diag_SetTranslatingTendency(bool translatingTendency)
+	{
+		s_TranslatingTendency = translatingTendency;
+	}
+
+	static bool Diag_GetTranslatingTendency()
+	{
+		return s_TranslatingTendency;
+	}
+
+	static void Diag_SetRotorDiskInertia(bool rotorDiskInertia)
+	{
+		s_RotorDiskInertia = rotorDiskInertia;
+	}
+
+	static bool Diag_GetRotorDiskInertia()
+	{
+		return s_RotorDiskInertia;
 	}
 #endif
 };

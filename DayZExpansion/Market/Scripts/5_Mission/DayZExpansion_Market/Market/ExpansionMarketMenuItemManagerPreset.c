@@ -33,13 +33,13 @@ class ExpansionMarketMenuItemManagerPreset
 	
 	void SaveItemPreset(string path)
 	{		
-		JsonFileLoader<ExpansionMarketMenuItemManagerPreset>.JsonSaveFile(path + PresetName + ".json", this);
+		ExpansionJsonFileParser<ExpansionMarketMenuItemManagerPreset>.Save(path + PresetName + ".json", this);
 	}
 
 	static ExpansionMarketMenuItemManagerPreset LoadItemPreset(string presetName, string path)
 	{
 		ExpansionMarketMenuItemManagerPreset data = new ExpansionMarketMenuItemManagerPreset;
-		JsonFileLoader<ExpansionMarketMenuItemManagerPreset>.JsonLoadFile(path + presetName + ".json", data);
+		ExpansionJsonFileParser<ExpansionMarketMenuItemManagerPreset>.Load(path + presetName + ".json", data);
 		data.PresetName = presetName;
 		
 		return data;

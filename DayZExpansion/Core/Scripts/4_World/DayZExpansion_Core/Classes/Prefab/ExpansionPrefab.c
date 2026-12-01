@@ -33,7 +33,7 @@ class ExpansionPrefab : ExpansionPrefabObject
 
 		if (FileExist(prefab.m_Path))
 		{
-			JsonFileLoader<ExpansionPrefab>.JsonLoadFile(prefab.m_Path, prefab);
+			ExpansionJsonFileParser<ExpansionPrefab>.Load(prefab.m_Path, prefab);
 			return prefab;
 		}
 
@@ -57,7 +57,7 @@ class ExpansionPrefab : ExpansionPrefabObject
 
 	override void Save()
 	{
-		JsonFileLoader<ExpansionPrefab>.JsonSaveFile(m_Path, this);
+		ExpansionJsonFileParser<ExpansionPrefab>.Save(m_Path, this);
 	}
 
 	Object Spawn(vector position, vector orientation = vector.Zero, int rotationFlags = RF_DEFAULT)

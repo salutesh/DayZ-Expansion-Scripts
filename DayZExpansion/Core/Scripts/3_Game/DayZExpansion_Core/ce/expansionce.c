@@ -184,7 +184,7 @@ class ExpansionCE
 	#endif
 
 		string errorMsg;
-		if (!JsonFileLoader<ExpansionCE>.SaveFile(fileName, this, errorMsg))
+		if (!ExpansionJsonFileParser<ExpansionCE>.SaveEx(fileName, this, errorMsg))
 			Error(errorMsg);
 	}
 

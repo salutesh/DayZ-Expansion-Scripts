@@ -207,7 +207,7 @@ class ExpansionSocialMediaSettings: ExpansionSocialMediaSettingsBase
 
 			ExpansionSocialMediaSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionSocialMediaSettingsBase>.JsonLoadFile(EXPANSION_SOCIALMEDIA_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionSocialMediaSettingsBase>.Load(EXPANSION_SOCIALMEDIA_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -226,7 +226,7 @@ class ExpansionSocialMediaSettings: ExpansionSocialMediaSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionSocialMediaSettings>.JsonLoadFile(EXPANSION_SOCIALMEDIA_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionSocialMediaSettings>.Load(EXPANSION_SOCIALMEDIA_SETTINGS, this);
 			}
 		}
 		else
@@ -247,7 +247,7 @@ class ExpansionSocialMediaSettings: ExpansionSocialMediaSettingsBase
 	{
 		Print("[ExpansionSocialMediaSettings] Saving settings");
 
-		JsonFileLoader<ExpansionSocialMediaSettings>.JsonSaveFile(EXPANSION_SOCIALMEDIA_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionSocialMediaSettings>.Save(EXPANSION_SOCIALMEDIA_SETTINGS, this);
 
 		return true;
 	}

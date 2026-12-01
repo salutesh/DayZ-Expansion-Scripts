@@ -123,7 +123,7 @@ class ExpansionMissionSettings: ExpansionSettingBase
 		{
 			EXPrint("[ExpansionMissionSettings] Load existing setting file:" + EXPANSION_MISSION_SETTINGS);
 
-			JsonFileLoader<ExpansionMissionSettings>.JsonLoadFile( EXPANSION_MISSION_SETTINGS, this );
+			ExpansionJsonFileParser<ExpansionMissionSettings>.Load( EXPANSION_MISSION_SETTINGS, this );
 
 			Expansion_Assert_False( MinPlayersToStartMissions >= 0, "[ExpansionMissionSettings] MinPlayersToStartMissions can't be lower than 0!" );
 			Expansion_Assert_False( MinMissions >= 0, "[ExpansionMissionSettings] MinMissions can't be lower than 0!" );
@@ -153,7 +153,7 @@ class ExpansionMissionSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionMissionSettings] Saving settings");
 
-		JsonFileLoader<ExpansionMissionSettings>.JsonSaveFile( EXPANSION_MISSION_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionMissionSettings>.Save( EXPANSION_MISSION_SETTINGS, this );
 
 		SI_OnSave.Invoke( this );
 

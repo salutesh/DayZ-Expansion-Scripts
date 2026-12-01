@@ -429,7 +429,7 @@ class ExpansionP2PMarketSettings: ExpansionP2PMarketSettingsBase
 			settingsDefault.Defaults();
 
 			ExpansionP2PMarketSettingsBase settingsBase;
-			JsonFileLoader<ExpansionP2PMarketSettingsBase>.JsonLoadFile(EXPANSION_P2PMARKET_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionP2PMarketSettingsBase>.Load(EXPANSION_P2PMARKET_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -442,7 +442,7 @@ class ExpansionP2PMarketSettings: ExpansionP2PMarketSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionP2PMarketSettings>.JsonLoadFile(EXPANSION_P2PMARKET_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionP2PMarketSettings>.Load(EXPANSION_P2PMARKET_SETTINGS, this);
 					DisallowUnpersisted = settingsDefault.DisallowUnpersisted;
 				}
 
@@ -451,7 +451,7 @@ class ExpansionP2PMarketSettings: ExpansionP2PMarketSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionP2PMarketSettings>.JsonLoadFile(EXPANSION_P2PMARKET_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionP2PMarketSettings>.Load(EXPANSION_P2PMARKET_SETTINGS, this);
 			}
 		}
 		else
@@ -475,7 +475,7 @@ class ExpansionP2PMarketSettings: ExpansionP2PMarketSettingsBase
 		auto trace = CF_Trace_0(ExpansionTracing.SETTINGS, this, "OnSave");
 	#endif
 
-		JsonFileLoader<ExpansionP2PMarketSettings>.JsonSaveFile(EXPANSION_P2PMARKET_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionP2PMarketSettings>.Save(EXPANSION_P2PMARKET_SETTINGS, this);
 
 		return true;
 	}

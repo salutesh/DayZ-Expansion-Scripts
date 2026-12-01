@@ -410,7 +410,7 @@ class ExpansionMapSettings: ExpansionMapSettingsBase
 
 			ExpansionMapSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionMapSettingsBase>.JsonLoadFile(EXPANSION_MAP_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionMapSettingsBase>.Load(EXPANSION_MAP_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -426,7 +426,7 @@ class ExpansionMapSettings: ExpansionMapSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionMapSettings>.JsonLoadFile(EXPANSION_MAP_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionMapSettings>.Load(EXPANSION_MAP_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 3)
@@ -452,7 +452,7 @@ class ExpansionMapSettings: ExpansionMapSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionMapSettings>.JsonLoadFile(EXPANSION_MAP_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionMapSettings>.Load(EXPANSION_MAP_SETTINGS, this);
 			}
 
 			vector surfacePosition;
@@ -492,7 +492,7 @@ class ExpansionMapSettings: ExpansionMapSettingsBase
 	{
 		Print("[ExpansionMapSettings] Saving settings");
 
-		JsonFileLoader<ExpansionMapSettings>.JsonSaveFile( EXPANSION_MAP_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionMapSettings>.Save( EXPANSION_MAP_SETTINGS, this );
 
 		return true;
 	}

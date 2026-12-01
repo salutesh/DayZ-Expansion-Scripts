@@ -37,9 +37,11 @@ modded class ActionGetOutTransport
 			}
 
 			// Should prevent a few issues related to towing and server crashes
-			if (got_action_data.m_Expansion_SeatIdx == DayZPlayerConstants.VEHICLESEAT_DRIVER && vehicle.IsTowing())
+			if (got_action_data.m_Expansion_SeatIdx == DayZPlayerConstants.VEHICLESEAT_DRIVER)
 			{
-				vehicle.DestroyTow();
+				ExpansionTow tow;
+				if (ExpansionTow.Get(tow, vehicle.GetEntity()))
+					tow.DestroyTow();
 			}
 		}
 	}

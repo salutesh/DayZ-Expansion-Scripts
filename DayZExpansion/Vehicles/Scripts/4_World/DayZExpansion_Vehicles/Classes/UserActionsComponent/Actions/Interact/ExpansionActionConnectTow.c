@@ -101,11 +101,8 @@ class ExpansionActionConnectTow : ActionInteractBase
 		return false;
 	}
 
-	bool GetCarToTow(PlayerBase player, out Object out_car, out int out_index)
-	{
-		EXError.Error(this, "DEPRECATED");
-		return GetObjectToTow(player, out_car, out_index);
-	}
+	[Obsolete("Use GetObjectToTow")]
+	bool GetCarToTow(PlayerBase player, out Object out_car, out int out_index);
 
 	bool GetObjectToTow(PlayerBase player, out Object toTow, out int out_index)
 	{
@@ -116,7 +113,9 @@ class ExpansionActionConnectTow : ActionInteractBase
 		auto vehicle = ExpansionVehicle.Get(player);
 		if (vehicle)
 		{
-			if (vehicle.IsTowing())
+			ExpansionTow tow;
+
+			if (!ExpansionTow.Get(tow, vehicle.GetEntity()) || tow.IsTowing())
 				return false;
 
 			if (vehicle.CrewMemberIndex(player) == DayZPlayerConstants.VEHICLESEAT_DRIVER)
@@ -126,39 +125,25 @@ class ExpansionActionConnectTow : ActionInteractBase
 				excluded.Insert(vehicle.GetEntity());
 				excluded.Insert(player);
 
-				vector towPosition = vehicle.GetTowPositionWS();
-				float towRadius = vehicle.GetTowLength();
+				vector towPosition = tow.GetTowPositionWS();
+				float towRadius = tow.GetTowLength();
 
-				g_Game.IsBoxColliding(towPosition, vehicle.GetTowDirection(), "5 5 5", excluded, collided);
+				g_Game.IsBoxColliding(towPosition, tow.GetTowDirection(), "5 5 5", excluded, collided);
 				
 				//Shape.CreateSphere(0xFF00FF00, ShapeFlags.NOZBUFFER | ShapeFlags.TRANSP | ShapeFlags.ONCE, towPosition, towRadius);
 
 				foreach (Object o : collided)
 				{
-					auto otherVehicle = ExpansionVehicle.Get(o);
-					ItemBase other;
-					if (otherVehicle)
+					auto otherTow = ExpansionTow.Get(o);
+					if (otherTow)
 					{
 						// while we technically could allow towing a vehicle itself towing another one
 						// dayz will get more and more fucky so we limit it to only pairs
-						if (!otherVehicle.IsTowing() && vehicle.CanConnectTow(otherVehicle) && !otherVehicle.GetTowedEntity())
+						if (!otherTow.IsTowing() && tow.CanConnectTow(otherTow) && !otherTow.GetTowedEntity())
 						{
 							m_IsWinch = vehicle.IsHelicopter();
 
-							if (otherVehicle.GetOverlappingTowConnection(towPosition, towRadius, out_index))
-							{
-								toTow = o;
-								return true;
-							}
-						}
-					}
-					else if (Class.CastTo(other, o))
-					{
-						if (!other.Expansion_IsTowing() && vehicle.CanConnectTow(other))
-						{
-							m_IsWinch = vehicle.IsHelicopter();
-
-							if (other.Expansion_GetOverlappingTowConnection(towPosition, towRadius, out_index))
+							if (otherTow.GetOverlappingTowConnection(towPosition, towRadius, out_index))
 							{
 								toTow = o;
 								return true;
@@ -200,9 +185,10 @@ class ExpansionActionConnectTow : ActionInteractBase
 		auto vehicle = ExpansionVehicle.Get(action_data_b.m_Player);
 		if (vehicle)
 		{
-			if (vehicle.CrewMemberIndex(action_data_b.m_Player) == DayZPlayerConstants.VEHICLESEAT_DRIVER)
+			ExpansionTow tow;
+			if (vehicle.CrewMemberIndex(action_data_b.m_Player) == DayZPlayerConstants.VEHICLESEAT_DRIVER && ExpansionTow.Get(tow, vehicle.GetEntity()))
 			{
-				vehicle.CreateTow(action_data_b.m_ToTow, action_data_b.m_Index);
+				tow.CreateTow(action_data_b.m_ToTow, action_data_b.m_Index);
 
 				if (g_Game.IsMultiplayer() && GetExpansionSettings().GetLog().VehicleTowing)
 				{

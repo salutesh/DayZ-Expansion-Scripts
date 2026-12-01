@@ -22,17 +22,14 @@ class CfgVehicles
 			"CamoNet",
 			"KeyChain"
 		};
-		class DamageSystem: DamageSystem
+		class GUIInventoryAttachmentsProps: GUIInventoryAttachmentsProps
 		{
-			class GUIInventoryAttachmentsProps: GUIInventoryAttachmentsProps
+			class Body: Body
 			{
-				class Body: Body
+				attachmentSlots[]+=
 				{
-					attachmentSlots[]+=
-					{
-						"CamoNet",
-						"KeyChain"
-					};
+					"CamoNet",
+					"KeyChain"
 				};
 			};
 		};

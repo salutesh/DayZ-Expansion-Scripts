@@ -46,8 +46,12 @@ class ExpansionActionDisconnectTow : ActionInteractBase
 		if (vehicle && vehicle.CrewMemberIndex(player) == DayZPlayerConstants.VEHICLESEAT_DRIVER)
 		{
 			m_IsWinch = vehicle.IsHelicopter();
-			return vehicle.IsTowing();
+
+			ExpansionTow tow;
+			if (ExpansionTow.Get(tow, vehicle.GetEntity()))
+				return tow.IsTowing();
 		}
+
 		return false;
 	}
 
@@ -56,12 +60,15 @@ class ExpansionActionDisconnectTow : ActionInteractBase
 		super.OnStartServer(action_data);
 
 		auto vehicle = ExpansionVehicle.Get(action_data.m_Player);
-		if (vehicle && vehicle.CrewMemberIndex(action_data.m_Player) == DayZPlayerConstants.VEHICLESEAT_DRIVER)
+		ExpansionTow tow;
+		if (vehicle && vehicle.CrewMemberIndex(action_data.m_Player) == DayZPlayerConstants.VEHICLESEAT_DRIVER && ExpansionTow.Get(tow, vehicle.GetEntity()))
 		{
-			vehicle.DestroyTow();
+			EntityAI towedEntity = tow.GetTowedEntity();
+
+			tow.DestroyTow();
+
 			if (GetExpansionSettings().GetLog().VehicleTowing)
 			{
-				EntityAI towedEntity = vehicle.GetTowedEntity();
 				if (!towedEntity)
 					return;
 

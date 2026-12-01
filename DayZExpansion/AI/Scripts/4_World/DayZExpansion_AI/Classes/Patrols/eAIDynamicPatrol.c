@@ -267,7 +267,7 @@ class eAIDynamicPatrol : eAIPatrol
 			if (!s_LootDropsOnDeath.Find(path, m_LootDropOnDeath))
 			{
 				string errorMsg;
-				if (!JsonFileLoader<array<ref ExpansionPrefab>>.LoadFile(path, m_LootDropOnDeath, errorMsg))
+				if (!ExpansionJsonFileParser<array<ref ExpansionPrefab>>.LoadEx(path, m_LootDropOnDeath, errorMsg))
 				{
 					EXError.Error(this, string.Format("Couldn't load LootDropOnDeath '%1': %2", path, errorMsg), {});
 				}

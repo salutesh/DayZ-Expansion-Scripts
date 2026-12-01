@@ -184,7 +184,7 @@ class ExpansionTerritorySettings: ExpansionTerritorySettingsBase
 		{
 			EXPrint("[ExpansionTerritorySettings] Load existing setting file:" + EXPANSION_TERRITORY_SETTINGS);
 
-			JsonFileLoader<ExpansionTerritorySettings>.JsonLoadFile(EXPANSION_TERRITORY_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionTerritorySettings>.Load(EXPANSION_TERRITORY_SETTINGS, this);
 
 			if (m_Version < VERSION)
 			{
@@ -200,7 +200,7 @@ class ExpansionTerritorySettings: ExpansionTerritorySettingsBase
 				else if (m_Version == 2)
 				{
 					ExpansionTerritorySettingsV2 settingsV2;
-					JsonFileLoader<ExpansionTerritorySettingsV2>.JsonLoadFile(EXPANSION_TERRITORY_SETTINGS, settingsV2);
+					ExpansionJsonFileParser<ExpansionTerritorySettingsV2>.Load(EXPANSION_TERRITORY_SETTINGS, settingsV2);
 
 					TerritoryInviteAcceptRadius = settingsV2.TerritoryAuthenticationRadius;
 				}
@@ -239,7 +239,7 @@ class ExpansionTerritorySettings: ExpansionTerritorySettingsBase
 	{
 		Print("[ExpansionTerritorySettings] Saving settings");
 		
-		JsonFileLoader<ExpansionTerritorySettings>.JsonSaveFile( EXPANSION_TERRITORY_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionTerritorySettings>.Save( EXPANSION_TERRITORY_SETTINGS, this );
 		return true;
 	}
 

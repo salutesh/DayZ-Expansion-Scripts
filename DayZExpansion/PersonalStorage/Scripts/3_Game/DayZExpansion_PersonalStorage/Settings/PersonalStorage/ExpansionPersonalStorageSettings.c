@@ -169,7 +169,7 @@ class ExpansionPersonalStorageSettings: ExpansionPersonalStorageSettingsBase
 			settingsDefault.Defaults();
 
 			ExpansionPersonalStorageSettingsBase settingsBase;
-			JsonFileLoader<ExpansionPersonalStorageSettingsBase>.JsonLoadFile(EXPANSION_PERSONALSTORAGE_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionPersonalStorageSettingsBase>.Load(EXPANSION_PERSONALSTORAGE_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -181,7 +181,7 @@ class ExpansionPersonalStorageSettings: ExpansionPersonalStorageSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionPersonalStorageSettings>.JsonLoadFile(EXPANSION_PERSONALSTORAGE_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionPersonalStorageSettings>.Load(EXPANSION_PERSONALSTORAGE_SETTINGS, this);
 			}
 		}
 		else
@@ -205,7 +205,7 @@ class ExpansionPersonalStorageSettings: ExpansionPersonalStorageSettingsBase
 		auto trace = CF_Trace_0(ExpansionTracing.SETTINGS, this, "OnSave");
 	#endif
 
-		JsonFileLoader<ExpansionPersonalStorageSettings>.JsonSaveFile(EXPANSION_PERSONALSTORAGE_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionPersonalStorageSettings>.Save(EXPANSION_PERSONALSTORAGE_SETTINGS, this);
 
 		return true;
 	}

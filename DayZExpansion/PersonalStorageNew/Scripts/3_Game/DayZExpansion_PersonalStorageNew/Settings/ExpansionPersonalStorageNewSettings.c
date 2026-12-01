@@ -141,7 +141,7 @@ class ExpansionPersonalStorageNewSettings: ExpansionSettingBase
 		{
 			EXPrint("[ExpansionPersonalStorageNewSettings] Load existing setting file:" + SETTINGS_PATH);
 
-			JsonFileLoader<ExpansionPersonalStorageNewSettings>.JsonLoadFile(SETTINGS_PATH, this);
+			ExpansionJsonFileParser<ExpansionPersonalStorageNewSettings>.Load(SETTINGS_PATH, this);
 
 			if (m_Version < VERSION)
 			{
@@ -183,7 +183,7 @@ class ExpansionPersonalStorageNewSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionPersonalStorageNewSettings] Saving settings");
 
-		JsonFileLoader<ExpansionPersonalStorageNewSettings>.JsonSaveFile(SETTINGS_PATH, this);
+		ExpansionJsonFileParser<ExpansionPersonalStorageNewSettings>.Save(SETTINGS_PATH, this);
 
 		return true;
 	}

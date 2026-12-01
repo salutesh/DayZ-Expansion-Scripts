@@ -122,7 +122,7 @@ class ExpansionNotificationSchedulerSettings: ExpansionSettingBase
 		if (settingsExist)
 		{
 			//CF_Log.Info("[ExpansionNotificationSchedulerSettings] Load existing setting file:" + EXPANSION_NOTIFICATIONSCHEDULER_SETTINGS);
-			JsonFileLoader<ExpansionNotificationSchedulerSettings>.JsonLoadFile(EXPANSION_NOTIFICATIONSCHEDULER_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionNotificationSchedulerSettings>.Load(EXPANSION_NOTIFICATIONSCHEDULER_SETTINGS, this);
 
 			foreach (ExpansionNotificationSchedule schedule: Notifications)
 			{
@@ -156,7 +156,7 @@ class ExpansionNotificationSchedulerSettings: ExpansionSettingBase
 		auto trace = CF_Trace_0(ExpansionTracing.SETTINGS, this, "OnSave");
 #endif
 
-		JsonFileLoader<ExpansionNotificationSchedulerSettings>.JsonSaveFile( EXPANSION_NOTIFICATIONSCHEDULER_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionNotificationSchedulerSettings>.Save( EXPANSION_NOTIFICATIONSCHEDULER_SETTINGS, this );
 
 		return true;
 	}

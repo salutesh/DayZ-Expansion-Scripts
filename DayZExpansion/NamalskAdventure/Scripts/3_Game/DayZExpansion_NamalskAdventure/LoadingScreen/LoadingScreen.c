@@ -34,7 +34,7 @@ class CustomLoadingScreenData
 #endif
 		
 		m_ExBackgrounds = new array<ref CustomLoadingScreenBackground>;
-		JsonFileLoader<array<ref CustomLoadingScreenBackground>>.JsonLoadFile("DayZExpansion/NamalskAdventure/Scripts/Data/LoadingImages.json", m_ExBackgrounds);
+		ExpansionJsonFileParser<array<ref CustomLoadingScreenBackground>>.Load("DayZExpansion/NamalskAdventure/Scripts/Data/LoadingImages.json", m_ExBackgrounds);
 	}
 };
 
@@ -54,11 +54,11 @@ modded class UiHintPanel
 
 		if (m_ExCustomLoadingScreenData && m_ExCustomLoadingScreenData.UseCustomHints)
 		{
-			JsonFileLoader<array<ref HintPage>>.JsonLoadFile(m_ExDataPath, m_ContentList);
+			ExpansionJsonFileParser<array<ref HintPage>>.Load(m_ExDataPath, m_ContentList);
 		}
 		else
 		{
-			JsonFileLoader<array<ref HintPage>>.JsonLoadFile(m_DataPath, m_ContentList);
+			ExpansionJsonFileParser<array<ref HintPage>>.Load(m_DataPath, m_ContentList);
 		}
 	}
 };

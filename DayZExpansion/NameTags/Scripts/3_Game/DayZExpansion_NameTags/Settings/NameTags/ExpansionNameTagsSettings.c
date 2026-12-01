@@ -272,7 +272,7 @@ class ExpansionNameTagsSettings: ExpansionNameTagsSettingsBase
 			settingsDefault.Defaults();
 
 			ExpansionNameTagsSettingsBase settingsBase;
-			JsonFileLoader<ExpansionNameTagsSettingsBase>.JsonLoadFile(EXPANSION_NAMETAGS_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionNameTagsSettingsBase>.Load(EXPANSION_NAMETAGS_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -286,13 +286,13 @@ class ExpansionNameTagsSettings: ExpansionNameTagsSettingsBase
 					PlayerNameColor = settingsDefault.PlayerNameColor;
 
 					ExpansionNameTagsSettingsV0 settingsV0;
-					JsonFileLoader<ExpansionNameTagsSettingsV0>.JsonLoadFile(EXPANSION_NAMETAGS_SETTINGS, settingsV0);
+					ExpansionJsonFileParser<ExpansionNameTagsSettingsV0>.Load(EXPANSION_NAMETAGS_SETTINGS, settingsV0);
 					OnlyInSafeZones = settingsV0.ShowPlayerTagsInSafeZones;
 					OnlyInTerritories = settingsV0.ShowPlayerTagsInTerritories;
 				}
 				else
 				{
-					JsonFileLoader<ExpansionNameTagsSettings>.JsonLoadFile(EXPANSION_NAMETAGS_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionNameTagsSettings>.Load(EXPANSION_NAMETAGS_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 5)
@@ -309,7 +309,7 @@ class ExpansionNameTagsSettings: ExpansionNameTagsSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionNameTagsSettings>.JsonLoadFile(EXPANSION_NAMETAGS_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionNameTagsSettings>.Load(EXPANSION_NAMETAGS_SETTINGS, this);
 			}
 		}
 		else
@@ -331,7 +331,7 @@ class ExpansionNameTagsSettings: ExpansionNameTagsSettingsBase
 	override bool OnSave()
 	{
 		CF_Log.Info(ToString() + "::OnSave - Saving settings %1", EXPANSION_NAMETAGS_SETTINGS);
-		JsonFileLoader<ExpansionNameTagsSettings>.JsonSaveFile( EXPANSION_NAMETAGS_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionNameTagsSettings>.Save( EXPANSION_NAMETAGS_SETTINGS, this );
 
 		return true;
 	}

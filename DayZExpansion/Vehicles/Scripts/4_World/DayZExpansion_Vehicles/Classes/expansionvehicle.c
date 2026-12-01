@@ -28,6 +28,9 @@ modded class ExpansionVehicle
 
 	protected float m_AutoCoverTimestamp;
 
+	protected bool m_Contact;
+	protected float m_ContactDamageMultiplier;
+
 	ExpansionVehicleSettings m_Settings = GetExpansionSettings().GetVehicle(false);
 
 	override void Init()
@@ -144,6 +147,8 @@ modded class ExpansionVehicle
 			if (m_Settings.DisableVehicleDamage)
 				vehicle.SetAllowDamage(false);
 		}
+		
+		m_ContactDamageMultiplier = m_Settings.VehicleSpeedDamageMultiplier;
 	}
 
 	override void DeferredInit()
@@ -214,7 +219,7 @@ modded class ExpansionVehicle
 					return false;
 
 				float impulse = GetMomentumDelta(momentumPrevTick, velocityPrevTick);
-				float dmg = Math.AbsInt(impulse * dmgContactCoef);  //! Same calc as in vanilla CarScript::CheckContactCache
+				float dmg = Math.AbsInt(impulse * dmgContactCoef);
 				if (dmg <= collisionDmgMinSpeedMs * CarScript.EXPANSION_COLLISION_DMG_MIN_SPEED_TO_DMG_MULT)
 					return false;
 			}
@@ -756,10 +761,31 @@ modded class ExpansionVehicle
 		return momentumDelta;
 	}
 
-	void OnContact(string zoneName, vector localPos, IEntity other, Contact data, float momentumPrevTick, vector velocityPrevTick, float dmgContactCoef, VehicleContactCache cache)
+	void OnContact(string zoneName, vector localPos, IEntity other, Contact data, float momentumPrevTick, vector velocityPrevTick, float dmgContactCoef)
 	{
-		if (g_Game.IsServer() && cache.Count() == 0 && !CanTakeCollisionDamage(zoneName, localPos, other, data, momentumPrevTick, velocityPrevTick, dmgContactCoef))
-			VehicleContactData.s_OverrideImpulse = 0;
+		if (g_Game.IsServer() && !m_Contact)
+		{
+			m_Contact = true;
+
+			if (!CanTakeCollisionDamage(zoneName, localPos, other, data, momentumPrevTick, velocityPrevTick, dmgContactCoef))
+				m_ContactDamageMultiplier = 0;
+		}
+	}
+
+	void SetContactDamageMultiplier(float contactDamageMultiplier)
+	{
+		m_ContactDamageMultiplier = contactDamageMultiplier;
+	}
+
+	float GetContactDamageMultiplier()
+	{
+		return m_ContactDamageMultiplier;
+	}
+
+	void OnContactProcessed()
+	{
+		m_Contact = false;
+		m_ContactDamageMultiplier = m_Settings.VehicleSpeedDamageMultiplier;
 	}
 
 	void OnItemAttached(EntityAI item, string slotName)
@@ -1113,78 +1139,38 @@ modded class ExpansionVehicle
 		return false;
 	}
 
-	int NumberTowConnections()
+	void OnTowCreated()
 	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return 0;
+		Car car;
+		Motorbike motorbike;
+		if (Class.CastTo(car, GetEntity()))
+		{
+			car.SetBrake(0);
+			car.SetHandbrake(0);
+			car.SetBrakesActivateWithoutDriver(false);
+		}
+		else if (Class.CastTo(motorbike, GetEntity()))
+		{
+			motorbike.SetBrake(0);
+			motorbike.SetHandbrake(0);
+		}
 	}
 
-	bool CanConnectTow(notnull ExpansionVehicle other)
+	void OnTowDestroyed()
 	{
-		if (!IsBoat() && other.NumberTowConnections() > 0 && !other.IsTowing() && !other.IsLocked())
-			return true;
-
-		return false;
-	}
-
-	bool CanConnectTow(notnull ItemBase other)
-	{
-		if (!IsBoat() && other.Expansion_NumberTowConnections() > 0 && !other.Expansion_IsTowing())
-			return true;
-
-		return false;
-	}
-	
-	bool GetOverlappingTowConnection(vector towPosition, float towRadius, out int index)
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return false;
-	}
-
-	vector GetTowDirection()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return vector.Zero;
-	}
-
-	float GetTowLength()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return 0.0;
-	}
-
-	vector GetTowPosition()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return vector.Zero;
-	}
-
-	vector GetTowPositionWS()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return vector.Zero;
-	}
-
-	EntityAI GetTowedEntity()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return null;
-	}
-
-	bool IsTowing()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-		return false;
-	}
-
-	void CreateTow(Object tow, int index)
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
-	}
-
-	void DestroyTow()
-	{
-		EXError.Error(this, "NOT IMPLEMENTED");
+		Car car;
+		Motorbike motorbike;
+		if (Class.CastTo(car, GetEntity()))
+		{
+			car.SetBrakesActivateWithoutDriver(true);
+			car.SetBrake(1);
+			car.SetHandbrake(1);
+		}
+		else if (Class.CastTo(motorbike, GetEntity()))
+		{
+			motorbike.SetBrake(1);
+			motorbike.SetHandbrake(1);
+		}
 	}
 
 	bool IsRotorDamaged()

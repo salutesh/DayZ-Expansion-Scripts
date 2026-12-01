@@ -404,7 +404,7 @@ class ExpansionAISettings: ExpansionSettingBase
 	{
 		Print("[ExpansionAISettings] Saving settings");
 
-		JsonFileLoader<ExpansionAISettings>.JsonSaveFile( EXPANSION_AI_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionAISettings>.Save( EXPANSION_AI_SETTINGS, this );
 		return true;
 	}
 

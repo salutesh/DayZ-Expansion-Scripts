@@ -476,7 +476,7 @@ class ExpansionKillFeedModule: CF_ModuleWorld
 		string icon;
 
 		//! Check if player died as driver in vehicle
-		if ( ExpansionVehicle.Get( vehicle, player ) && g_Game.GetTickTime() - vehicle.GetCrewKilledTimestamp() < 0.1 )
+		if ( ExpansionVehicle.Get( vehicle, player ) )
 		{
 			Human driver = vehicle.CrewMember(DayZPlayerConstants.VEHICLESEAT_DRIVER);
 			if (driver && driver != player)

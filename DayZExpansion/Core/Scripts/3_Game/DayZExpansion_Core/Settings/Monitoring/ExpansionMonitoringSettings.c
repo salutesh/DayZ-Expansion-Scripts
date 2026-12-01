@@ -103,7 +103,7 @@ class ExpansionMonitoringSettings: ExpansionSettingBase
 		{
 			EXPrint("[ExpansionMonitoringSettings] Load existing setting file:" + EXPANSION_MONITORING_SETTINGS);
 
-			JsonFileLoader<ExpansionMonitoringSettings>.JsonLoadFile( EXPANSION_MONITORING_SETTINGS, this );
+			ExpansionJsonFileParser<ExpansionMonitoringSettings>.Load( EXPANSION_MONITORING_SETTINGS, this );
 		}
 		else
 		{
@@ -123,7 +123,7 @@ class ExpansionMonitoringSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionMonitoringSettings] Saving settings");
 
-		JsonFileLoader<ExpansionMonitoringSettings>.JsonSaveFile( EXPANSION_MONITORING_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionMonitoringSettings>.Save( EXPANSION_MONITORING_SETTINGS, this );
 
 		return true;
 	}

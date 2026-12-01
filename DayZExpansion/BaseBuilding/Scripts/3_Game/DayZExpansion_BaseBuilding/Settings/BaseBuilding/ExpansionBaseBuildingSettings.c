@@ -315,7 +315,7 @@ class ExpansionBaseBuildingSettings: ExpansionBaseBuildingSettingsBaseV2
 
 			ExpansionBaseBuildingSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionBaseBuildingSettingsBase>.JsonLoadFile(EXPANSION_BASE_BUILDING_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionBaseBuildingSettingsBase>.Load(EXPANSION_BASE_BUILDING_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -333,7 +333,7 @@ class ExpansionBaseBuildingSettings: ExpansionBaseBuildingSettingsBaseV2
 					CopyInternal(settingsBase);
 
 					ExpansionBaseBuildingSettingsV2 settings_v2;
-					JsonFileLoader<ExpansionBaseBuildingSettingsV2>.JsonLoadFile(EXPANSION_BASE_BUILDING_SETTINGS, settings_v2);
+					ExpansionJsonFileParser<ExpansionBaseBuildingSettingsV2>.Load(EXPANSION_BASE_BUILDING_SETTINGS, settings_v2);
 
 					DismantleFlagMode = settings_v2.DismantleFlagRequireTools;
 
@@ -354,7 +354,7 @@ class ExpansionBaseBuildingSettings: ExpansionBaseBuildingSettingsBaseV2
 				}
 				else
 				{
-					JsonFileLoader<ExpansionBaseBuildingSettings>.JsonLoadFile(EXPANSION_BASE_BUILDING_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionBaseBuildingSettings>.Load(EXPANSION_BASE_BUILDING_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 5)
@@ -365,7 +365,7 @@ class ExpansionBaseBuildingSettings: ExpansionBaseBuildingSettingsBaseV2
 			}
 			else
 			{
-				JsonFileLoader<ExpansionBaseBuildingSettings>.JsonLoadFile(EXPANSION_BASE_BUILDING_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionBaseBuildingSettings>.Load(EXPANSION_BASE_BUILDING_SETTINGS, this);
 			}
 		}
 		else
@@ -392,7 +392,7 @@ class ExpansionBaseBuildingSettings: ExpansionBaseBuildingSettingsBaseV2
 	{
 		Print("[ExpansionBaseBuildingSettings] Saving settings");
 		
-		JsonFileLoader<ExpansionBaseBuildingSettings>.JsonSaveFile( EXPANSION_BASE_BUILDING_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionBaseBuildingSettings>.Save( EXPANSION_BASE_BUILDING_SETTINGS, this );
 		return true;
 	}
 

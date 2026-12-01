@@ -139,7 +139,7 @@ class ExpansionPlayerListSettings: ExpansionSettingBase
 		{
 			EXPrint("[ExpansionPlayerListSettings] Load existing setting file:" + EXPANSION_PLAYERLIST_SETTINGS);
 
-			JsonFileLoader<ExpansionPlayerListSettings>.JsonLoadFile( EXPANSION_PLAYERLIST_SETTINGS, this );
+			ExpansionJsonFileParser<ExpansionPlayerListSettings>.Load( EXPANSION_PLAYERLIST_SETTINGS, this );
 		}
 		else
 		{
@@ -161,7 +161,7 @@ class ExpansionPlayerListSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionPlayerListSettings] Saving settings");
 
-		JsonFileLoader<ExpansionPlayerListSettings>.JsonSaveFile( EXPANSION_PLAYERLIST_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionPlayerListSettings>.Save( EXPANSION_PLAYERLIST_SETTINGS, this );
 
 		return true;
 	}

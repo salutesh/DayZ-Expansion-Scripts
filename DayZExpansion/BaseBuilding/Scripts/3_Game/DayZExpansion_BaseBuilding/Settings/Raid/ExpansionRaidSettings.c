@@ -409,7 +409,7 @@ class ExpansionRaidSettings: ExpansionSettingBase
 			ExpansionRaidSettings settingsDefault = new ExpansionRaidSettings;
 			settingsDefault.Defaults();
 
-			JsonFileLoader<ExpansionRaidSettings>.JsonLoadFile(EXPANSION_RAID_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionRaidSettings>.Load(EXPANSION_RAID_SETTINGS, this);
 
 			if (m_Version < VERSION)
 			{
@@ -468,7 +468,7 @@ class ExpansionRaidSettings: ExpansionSettingBase
 		
 		if ( IsMissionHost() )
 		{
-			JsonFileLoader<ExpansionRaidSettings>.JsonSaveFile( EXPANSION_RAID_SETTINGS, this );
+			ExpansionJsonFileParser<ExpansionRaidSettings>.Save( EXPANSION_RAID_SETTINGS, this );
 			return true;
 		}
 

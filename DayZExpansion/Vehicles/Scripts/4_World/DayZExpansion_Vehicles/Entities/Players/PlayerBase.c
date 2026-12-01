@@ -159,8 +159,9 @@ modded class PlayerBase
         {
             if (vehicle.CrewMemberIndex(this) == DayZPlayerConstants.VEHICLESEAT_DRIVER)
             {
-				if (vehicle.IsTowing())
-					vehicle.DestroyTow();
+				ExpansionTow tow;
+				if (ExpansionTow.Get(tow, vehicle.GetEntity()) && tow.IsTowing())
+					tow.DestroyTow();
 
 				ExpansionHelicopterScript hs;
 				if (Class.CastTo(hs, vehicle.GetEntity()))

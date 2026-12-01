@@ -12,59 +12,110 @@
 
 class ExpansionJsonFileParser<Class T>
 {
-	protected static ref JsonSerializer m_Serializer = new JsonSerializer;
+	//! ONLY for reading, needs to be static ref else non-primitive read data is nulled when the serializer ceases to exist.
+	//! Also see https://report.bistudio.com/issues/DZG-2913
+	protected static ref JsonSerializer m_Serializer_Read = new JsonSerializer;
+
+	protected static const int READ_FILE_LENGTH = 100000000;
 
 	static bool Load(string filename, out T data)
 	{
-		if (!FileExist(filename))
-			return false;
-
-		FileHandle handle = OpenFile(filename, FileMode.READ);
-		if (!handle)
-			return false;
-
-		string file_content;
-		string line_content;
-
-		while (FGets(handle, line_content) >= 0)
-		{
-			file_content += line_content;
-		}
-
-		CloseFile(handle);
-
-		string error;
-		bool ret = ReadFromString(file_content, data, error);
+		string errorMessage;
+		bool ret = LoadEx(filename, data, errorMessage);
 		if (!ret)
-			Error(string.Format("File %1:\n%2", filename, error));
+			EXError.Error(null, errorMessage);
 
 		return ret;
 	}
 
-	static void Save(string filename, T data)
+	static bool LoadEx(string filename, out T data, out string errorMessage)
 	{
-		FileHandle handle = OpenFile(filename, FileMode.WRITE);
-		if (!handle)
-			return;
+		if (!FileExist(filename))
+		{
+			errorMessage = string.Format("File \"%1\" does not exist", filename);
+			return false;
+		}
 
-		FPrint(handle, AsString(data));
+		FileHandle handle = OpenFile(filename, FileMode.READ);
+		if (!handle)
+		{
+			errorMessage = string.Format("Cannot open file \"%1\" for reading", filename);
+			return false;
+		}
+
+		string fileContent;
+		ReadFile(handle, fileContent, READ_FILE_LENGTH);
 
 		CloseFile(handle);
+
+		string error;
+		bool ret = ReadFromString(fileContent, data, error);
+		if (!ret)
+			errorMessage = string.Format("Cannot load data from \"%1\":\n%2", filename, error);
+
+		return ret;
 	}
 
-	static bool ReadFromString(string string_data, out T data, out string error = string.Empty)
+	static bool Save(string filename, T data)
 	{
-		if (m_Serializer.ReadFromString(data, string_data, error))
+		string errorMessage;
+		bool ret = SaveEx(filename, data, errorMessage);
+		if (!ret)
+			EXError.Error(null, errorMessage);
+
+		return ret;
+	}
+
+	static bool SaveEx(string filename, T data, out string errorMessage, bool prettyPrint = true)
+	{
+		string json;
+		if (!AsStringEx(data, json, errorMessage, prettyPrint))
+		{
+			errorMessage = string.Format("Cannot create JSON for file \"%1\": %2", filename, errorMessage);
+			return false;
+		}
+
+		FileHandle handle = OpenFile(filename, FileMode.WRITE);
+		if (!handle)
+		{
+			errorMessage = string.Format("Cannot open file \"%1\" for writing", filename);
+			return false;
+		}
+
+		FPrint(handle, json);
+
+		CloseFile(handle);
+
+		return true;
+	}
+
+	static bool ReadFromString(string json, out T data, out string error = string.Empty)
+	{
+		if (m_Serializer_Read.ReadFromString(data, json, error))
 			return true;
 
 		return false;
 	}
 
-	static string AsString(T data)
+	static string AsString(T data, bool prettyPrint = true)
 	{
-		string string_data;
-		m_Serializer.WriteToString(data, true, string_data);
-		return string_data;
+		string json;
+		string errorMessage;
+		if (!AsStringEx(data, json, errorMessage, prettyPrint))
+			EXError.Error(null, errorMessage);
+
+		return json;
+	}
+
+	static bool AsStringEx(T data, out string json, out string errorMessage, bool prettyPrint = true)
+	{
+		//! Fix for static serializer never freeing its memory https://report.bistudio.com/issues/DZG-2913
+		JsonSerializer serializer = new JsonSerializer();
+		bool ret = serializer.WriteToString(data, true, json);
+		if (!ret)
+			errorMessage = string.Format("Cannot create JSON from provided data (serialization error): %1", json);
+
+		return ret;
 	}
 }
 

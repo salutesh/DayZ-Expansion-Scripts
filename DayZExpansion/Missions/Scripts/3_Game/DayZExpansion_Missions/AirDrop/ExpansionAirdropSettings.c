@@ -129,7 +129,7 @@ class ExpansionAirdropSettings: ExpansionAirdropSettingsBase
 			EXPrint("[ExpansionAirdropSettings] Load existing setting file:" + EXPANSION_AIRDROP_SETTINGS);
 
 			ExpansionAirdropSettingsBase configbase;
-			JsonFileLoader<ExpansionAirdropSettingsBase>.JsonLoadFile( EXPANSION_AIRDROP_SETTINGS, configbase );
+			ExpansionJsonFileParser<ExpansionAirdropSettingsBase>.Load( EXPANSION_AIRDROP_SETTINGS, configbase );
 
 			if (configbase.m_Version < VERSION)
 			{
@@ -206,7 +206,7 @@ class ExpansionAirdropSettings: ExpansionAirdropSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionAirdropSettings>.JsonLoadFile( EXPANSION_AIRDROP_SETTINGS, this );
+				ExpansionJsonFileParser<ExpansionAirdropSettings>.Load( EXPANSION_AIRDROP_SETTINGS, this );
 			}
 		}
 		else
@@ -231,7 +231,7 @@ class ExpansionAirdropSettings: ExpansionAirdropSettingsBase
 	{
 		Print("[ExpansionAirdropSettings] Saving settings");
 
-		JsonFileLoader<ExpansionAirdropSettings>.JsonSaveFile( EXPANSION_AIRDROP_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionAirdropSettings>.Save( EXPANSION_AIRDROP_SETTINGS, this );
 
 		return true;
 	}

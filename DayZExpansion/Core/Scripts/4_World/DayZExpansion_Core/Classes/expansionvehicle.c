@@ -27,8 +27,6 @@ class ExpansionVehicle
 	protected bool m_SynchLastDriverUID;
 	protected bool m_LastDriverUIDSynched;
 
-	protected float m_CrewKilledTimestamp;
-
 	protected float m_FuelConsumption;
 #ifdef DIAG_DEVELOPER
 	protected float m_FuelConsumption_Prev;
@@ -742,16 +740,6 @@ class ExpansionVehicle
 	string GetLastDriverUID()
 	{
 		return m_LastDriverUID;
-	}
-
-	void SetCrewKilledTimestamp(float timestamp)
-	{
-		m_CrewKilledTimestamp = timestamp;
-	}
-
-	float GetCrewKilledTimestamp()
-	{
-		return m_CrewKilledTimestamp;
 	}
 
 	void SetAllDoorsAnimationPhase(float phase)

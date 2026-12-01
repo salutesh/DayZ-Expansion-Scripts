@@ -187,7 +187,7 @@ class ExpansionBookSettings: ExpansionBookSettingsBase
 
 			ExpansionBookSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionBookSettingsBase>.JsonLoadFile(EXPANSION_BOOK_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionBookSettingsBase>.Load(EXPANSION_BOOK_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -196,7 +196,7 @@ class ExpansionBookSettings: ExpansionBookSettingsBase
 					CF_Log.Info("[ExpansionBookSettings] Load - Converting v1 \"" + EXPANSION_BOOK_SETTINGS + "\" to v" + VERSION);
 
 					ExpansionBookSettingsV1 settings_v1;
-					JsonFileLoader<ExpansionBookSettingsV1>.JsonLoadFile(EXPANSION_BOOK_SETTINGS, settings_v1);
+					ExpansionJsonFileParser<ExpansionBookSettingsV1>.Load(EXPANSION_BOOK_SETTINGS, settings_v1);
 
 					//! Port old settings to v2
 					EnableBookMenu = settings_v1.EnableBook;
@@ -275,7 +275,7 @@ class ExpansionBookSettings: ExpansionBookSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionBookSettings>.JsonLoadFile(EXPANSION_BOOK_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionBookSettings>.Load(EXPANSION_BOOK_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 3)
@@ -289,7 +289,7 @@ class ExpansionBookSettings: ExpansionBookSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionBookSettings>.JsonLoadFile(EXPANSION_BOOK_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionBookSettings>.Load(EXPANSION_BOOK_SETTINGS, this);
 			}
 
 			foreach (ExpansionBookCraftingCategory cat : CraftingCategories)
@@ -324,7 +324,7 @@ class ExpansionBookSettings: ExpansionBookSettingsBase
 		auto trace = CF_Trace_0(ExpansionTracing.SETTINGS, this, "OnSave");
 	#endif
 
-		JsonFileLoader<ExpansionBookSettings>.JsonSaveFile( EXPANSION_BOOK_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionBookSettings>.Save( EXPANSION_BOOK_SETTINGS, this );
 
 		return true;
 	}

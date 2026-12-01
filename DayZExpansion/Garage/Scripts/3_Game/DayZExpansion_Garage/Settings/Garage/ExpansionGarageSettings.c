@@ -250,7 +250,7 @@ class ExpansionGarageSettings: ExpansionSettingBase
 		bool garageSettingsExist = FileExist(EXPANSION_GARAGE_SETTINGS);
 		if (garageSettingsExist)
 		{
-			JsonFileLoader<ExpansionGarageSettings>.JsonLoadFile(EXPANSION_GARAGE_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionGarageSettings>.Load(EXPANSION_GARAGE_SETTINGS, this);
 			if (m_Version < VERSION)
 			{
 				EXPrint("[ExpansionGarageSetting] Load - Converting v" + m_Version + " \"" + EXPANSION_GARAGE_SETTINGS + "\" to v" + VERSION);
@@ -302,7 +302,7 @@ class ExpansionGarageSettings: ExpansionSettingBase
 		auto trace = CF_Trace_0(ExpansionTracing.SETTINGS, this, "OnSave");
 	#endif
 
-		JsonFileLoader<ExpansionGarageSettings>.JsonSaveFile(EXPANSION_GARAGE_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionGarageSettings>.Save(EXPANSION_GARAGE_SETTINGS, this);
 
 		return true;
 	}

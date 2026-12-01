@@ -53,6 +53,7 @@ class ExpansionPhysicsState
 	vector m_BoundingBox[2];
 
 	float m_Mass;
+	float m_AdditionalMass;
 	float m_InvMass;
 	vector m_Center;
 
@@ -87,11 +88,12 @@ class ExpansionPhysicsState
 	float m_TimeSincePing;
 	bool m_ClientDesync;
 	bool m_NotifyDesyncInvulnerability;
-	float m_DesyncInvulnerabilityTimeoutSeconds;
 	bool m_WasDamageAllowed;
 	bool m_IsInvulnerable;
 	bool m_IsInvulnerableSync;
 	float m_InvulnerabilityTime;
+
+	ExpansionVehicleSettings m_Settings = GetExpansionSettings().GetVehicle(false);
 
 	void ExpansionPhysicsState(EntityAI vehicle)
 	{
@@ -133,10 +135,6 @@ class ExpansionPhysicsState
 		//! Client/server (not netsynched), but used for different purpose
 		m_IsSync = true;
 		m_SyncPosition = pos;
-
-		//! Server only
-		if (g_Game.IsServer())
-			m_DesyncInvulnerabilityTimeoutSeconds = GetExpansionSettings().GetVehicle().DesyncInvulnerabilityTimeoutSeconds;
 	}
 
 	void CreateDynamic()
@@ -183,8 +181,12 @@ class ExpansionPhysicsState
 		m_Entity.GetTransform(m_Transform);
 
 		m_Mass = dBodyGetMass(m_Entity);
+
 		m_InvMass = 1.0 / m_Mass;
 		m_Center = dBodyGetCenterOfMass(m_Entity);
+
+		if (m_Settings.ComputeAccurateVehicleMass)
+			m_AdditionalMass = ComputeAdditionalMass(m_Entity);
 
 		m_DeltaTime = pDt;
 
@@ -207,6 +209,37 @@ class ExpansionPhysicsState
 		
 		m_LinearAccelerationMS = m_LinearAcceleration.InvMultiply3(m_Transform);
 		m_AngularAccelerationMS = m_AngularAcceleration.InvMultiply3(m_Transform);
+	}
+
+	float ComputeAdditionalMass(EntityAI entity)
+	{
+		float additionalMass;
+
+		additionalMass += entity.GetWeightEx() * 0.001;  //! Inventory weight g -> kg
+
+		IEntity child = entity.GetChildren();
+		while (child)
+		{
+			if (Class.CastTo(entity, child))
+			{
+				additionalMass += dBodyGetMass(child);
+				additionalMass += entity.GetWeightEx() * 0.001;  //! Inventory weight g -> kg
+			}
+
+			child = child.GetSibling();
+		}
+
+		return additionalMass;
+	}
+
+	float ComputeTotalMass(EntityAI entity)
+	{
+		float mass = dBodyGetMass(entity);
+
+		if (m_Settings.ComputeAccurateVehicleMass)
+			mass += ComputeAdditionalMass(entity);
+
+		return mass;
 	}
 
 	void ApplySimulation(float pDt)
@@ -262,7 +295,7 @@ class ExpansionPhysicsState
 					if (m_IsInvulnerable)
 						ExpansionNotification("Client Desync", "Temporary vehicle invulnerability ENABLED (this message may be delayed)", GetNotificationIcon(), COLOR_EXPANSION_NOTIFICATION_ORANGE).Create();
 					else
-						ExpansionNotification("Client Desync", "Timeout reached - temporary vehicle invulnerability DISABLED - was active for " + GetExpansionSettings().GetVehicle().DesyncInvulnerabilityTimeoutSeconds + " seconds", GetNotificationIcon(), COLOR_EXPANSION_NOTIFICATION_ORANGE).Create();
+						ExpansionNotification("Client Desync", "Timeout reached - temporary vehicle invulnerability DISABLED - was active for " + m_Settings.DesyncInvulnerabilityTimeoutSeconds + " seconds", GetNotificationIcon(), COLOR_EXPANSION_NOTIFICATION_ORANGE).Create();
 				}
 			}
 
@@ -329,11 +362,11 @@ class ExpansionPhysicsState
 				m_ClientDesync = false;
 		}
 
-		if (isServer && m_DesyncInvulnerabilityTimeoutSeconds > 0)
+		if (isServer && m_Settings.DesyncInvulnerabilityTimeoutSeconds > 0)
 		{
 			if (m_IsInvulnerable && m_IsSync)
 			{
-				if (m_InvulnerabilityTime > m_DesyncInvulnerabilityTimeoutSeconds)
+				if (m_InvulnerabilityTime > m_Settings.DesyncInvulnerabilityTimeoutSeconds)
 				{
 					//trace = EXTrace.Start(EXTrace.VEHICLES && driver != NULL, m_Entity, "Disabling temporary vehicle invulnerability");
 

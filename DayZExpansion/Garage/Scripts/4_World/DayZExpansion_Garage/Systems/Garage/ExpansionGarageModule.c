@@ -585,7 +585,8 @@ class ExpansionGarageModule: CF_ModuleWorld
 		if (!vehicle.HasLifetime() && !settings.AllowStoringDEVehicles)
 			return false;
 
-		if (vehicle.IsTowing())
+		ExpansionTow tow;
+		if (ExpansionTow.Get(tow, vehicle.GetEntity()) && tow.IsTowing())
 			return false;
 
 		bool isOwnedVehicle;

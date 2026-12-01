@@ -202,7 +202,7 @@ class ExpansionMarketTrader : ExpansionMarketTraderBase
 	// ------------------------------------------------------------
 	void Save()
 	{
-		JsonFileLoader<ExpansionMarketTrader>.JsonSaveFile( EXPANSION_TRADER_FOLDER + m_FileName + ".json", this );
+		ExpansionJsonFileParser<ExpansionMarketTrader>.Save( EXPANSION_TRADER_FOLDER + m_FileName + ".json", this );
 	}
 
 	// ------------------------------------------------------------

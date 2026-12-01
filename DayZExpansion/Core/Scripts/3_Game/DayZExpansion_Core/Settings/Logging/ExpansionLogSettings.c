@@ -206,7 +206,7 @@ class ExpansionLogSettings: ExpansionSettingBase
 			ExpansionLogSettings settingsDefault = new ExpansionLogSettings;
 			settingsDefault.Defaults();
 
-			JsonFileLoader<ExpansionLogSettings>.JsonLoadFile(EXPANSION_LOG_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionLogSettings>.Load(EXPANSION_LOG_SETTINGS, this);
 
 			if (m_Version < VERSION)
 			{
@@ -284,7 +284,7 @@ class ExpansionLogSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionLogSettings] Saving settings");
 
-		JsonFileLoader<ExpansionLogSettings>.JsonSaveFile( EXPANSION_LOG_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionLogSettings>.Save( EXPANSION_LOG_SETTINGS, this );
 
 		return true;
 	}

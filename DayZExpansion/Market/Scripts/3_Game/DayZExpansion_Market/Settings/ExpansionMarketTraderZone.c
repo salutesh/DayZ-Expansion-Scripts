@@ -118,7 +118,7 @@ class ExpansionMarketTraderZone: ExpansionMarketTraderZoneBase
 	// ------------------------------------------------------------	
 	void Save()
 	{
-		JsonFileLoader<ExpansionMarketTraderZone>.JsonSaveFile( EXPANSION_TRADER_ZONES_FOLDER + m_FileName + ".json", this );
+		ExpansionJsonFileParser<ExpansionMarketTraderZone>.Save( EXPANSION_TRADER_ZONES_FOLDER + m_FileName + ".json", this );
 	}
 
 	// ------------------------------------------------------------

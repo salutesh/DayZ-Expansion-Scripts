@@ -978,7 +978,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 			settingsDefault.Defaults();
 
 			ExpansionMarketSettingsBase settingsBase;
-			JsonFileLoader<ExpansionMarketSettingsBase>.JsonLoadFile(EXPANSION_MARKET_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionMarketSettingsBase>.Load(EXPANSION_MARKET_SETTINGS, settingsBase);
 
 			bool save;
 
@@ -993,7 +993,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 				{
 					ExpansionMarketSettingsV1 settings_v1;
 
-					JsonFileLoader<ExpansionMarketSettingsV1>.JsonLoadFile(EXPANSION_MARKET_SETTINGS, settings_v1);
+					ExpansionJsonFileParser<ExpansionMarketSettingsV1>.Load(EXPANSION_MARKET_SETTINGS, settings_v1);
 
 					//! ExpansionMarketSpawnPosition was added with version 2
 					foreach (vector landSpawnPos : settings_v1.LandSpawnPositions)
@@ -1016,7 +1016,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 				{
 					ExpansionMarketSettingsV2 settings_v2;
 
-					JsonFileLoader<ExpansionMarketSettingsV2>.JsonLoadFile(EXPANSION_MARKET_SETTINGS, settings_v2);
+					ExpansionJsonFileParser<ExpansionMarketSettingsV2>.Load(EXPANSION_MARKET_SETTINGS, settings_v2);
 
 					MarketMenuColors.Set("BaseColorVignette", settings_v2.MarketMenuColors.BaseColorVignette);
 					MarketMenuColors.Set("BaseColorHeaders", settings_v2.MarketMenuColors.BaseColorHeaders);
@@ -1061,7 +1061,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 				{
 					ExpansionMarketSettingsV3 settings_v3;
 
-					JsonFileLoader<ExpansionMarketSettingsV3>.JsonLoadFile(EXPANSION_MARKET_SETTINGS, settings_v3);
+					ExpansionJsonFileParser<ExpansionMarketSettingsV3>.Load(EXPANSION_MARKET_SETTINGS, settings_v3);
 
 					SellPricePercent = settings_v3.SellPricePercent;
 					MarketMenuColors = settings_v3.MarketMenuColors;
@@ -1087,7 +1087,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionMarketSettings>.JsonLoadFile(EXPANSION_MARKET_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionMarketSettings>.Load(EXPANSION_MARKET_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 5)
@@ -1142,7 +1142,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionMarketSettings>.JsonLoadFile(EXPANSION_MARKET_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionMarketSettings>.Load(EXPANSION_MARKET_SETTINGS, this);
 			}
 
 			MarketMenuColors.Update();
@@ -1193,7 +1193,7 @@ class ExpansionMarketSettings: ExpansionMarketSettingsBase
 		array<ref ExpansionMarketNetworkCategory> cats = NetworkCategories;
 		NetworkCategories = NULL;
 
-		JsonFileLoader<ExpansionMarketSettings>.JsonSaveFile(EXPANSION_MARKET_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionMarketSettings>.Save(EXPANSION_MARKET_SETTINGS, this);
 
 		NetworkCategories = cats;
 

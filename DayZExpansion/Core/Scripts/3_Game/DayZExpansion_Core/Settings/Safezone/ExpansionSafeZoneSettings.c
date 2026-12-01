@@ -180,7 +180,7 @@ class ExpansionSafeZoneSettings: ExpansionSafeZoneSettingsBase
 
 			ExpansionSafeZoneSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionSafeZoneSettingsBase>.JsonLoadFile(EXPANSION_SAFE_ZONES_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionSafeZoneSettingsBase>.Load(EXPANSION_SAFE_ZONES_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -189,7 +189,7 @@ class ExpansionSafeZoneSettings: ExpansionSafeZoneSettingsBase
 				if (settingsBase.m_Version < 2)
 				{
 					ExpansionSafeZoneSettingsV0 settings_v0;
-					JsonFileLoader<ExpansionSafeZoneSettingsV0>.JsonLoadFile(EXPANSION_SAFE_ZONES_SETTINGS, settings_v0);
+					ExpansionJsonFileParser<ExpansionSafeZoneSettingsV0>.Load(EXPANSION_SAFE_ZONES_SETTINGS, settings_v0);
 
 					DisableVehicleDamageInSafeZone = settings_v0.EnableVehicleinvincibleInsideSafeZone;
 
@@ -198,7 +198,7 @@ class ExpansionSafeZoneSettings: ExpansionSafeZoneSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionSafeZoneSettings>.JsonLoadFile(EXPANSION_SAFE_ZONES_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionSafeZoneSettings>.Load(EXPANSION_SAFE_ZONES_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 3)
@@ -230,7 +230,7 @@ class ExpansionSafeZoneSettings: ExpansionSafeZoneSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionSafeZoneSettings>.JsonLoadFile(EXPANSION_SAFE_ZONES_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionSafeZoneSettings>.Load(EXPANSION_SAFE_ZONES_SETTINGS, this);
 			}
 		}
 		else
@@ -251,7 +251,7 @@ class ExpansionSafeZoneSettings: ExpansionSafeZoneSettingsBase
 	{
 		Print("[ExpansionSafeZoneSettings] Saving settings");
 		
-		JsonFileLoader<ExpansionSafeZoneSettings>.JsonSaveFile( EXPANSION_SAFE_ZONES_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionSafeZoneSettings>.Save( EXPANSION_SAFE_ZONES_SETTINGS, this );
 
 		return true;
 	}

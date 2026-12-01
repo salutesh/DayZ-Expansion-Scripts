@@ -261,7 +261,7 @@ class ExpansionNotificationSettings: ExpansionNotificationSettingsBase
 
 			ExpansionNotificationSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionNotificationSettingsBase>.JsonLoadFile(EXPANSION_NOTIFICATION_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionNotificationSettingsBase>.Load(EXPANSION_NOTIFICATION_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -297,7 +297,7 @@ class ExpansionNotificationSettings: ExpansionNotificationSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionNotificationSettings>.JsonLoadFile(EXPANSION_NOTIFICATION_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionNotificationSettings>.Load(EXPANSION_NOTIFICATION_SETTINGS, this);
 			}
 		}
 		else
@@ -318,7 +318,7 @@ class ExpansionNotificationSettings: ExpansionNotificationSettingsBase
 	{
 		Print("[ExpansionNotificationSettings] Saving settings");
 
-		JsonFileLoader<ExpansionNotificationSettings>.JsonSaveFile( EXPANSION_NOTIFICATION_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionNotificationSettings>.Save( EXPANSION_NOTIFICATION_SETTINGS, this );
 
 		return true;
 	}

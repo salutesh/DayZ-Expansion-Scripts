@@ -91,7 +91,7 @@ class ExpansionMissionEventHorde: ExpansionMissionEventBase
 		auto trace = CF_Trace_0(ExpansionTracing.SETTINGS, this, "OnLoadMission");
 #endif
 
-		JsonFileLoader<ExpansionMissionEventHorde>.JsonLoadFile( m_FileName, this );
+		ExpansionJsonFileParser<ExpansionMissionEventHorde>.Load( m_FileName, this );
 	}
 
 	protected override void OnSaveMission()
@@ -100,7 +100,7 @@ class ExpansionMissionEventHorde: ExpansionMissionEventBase
 		auto trace = CF_Trace_0(ExpansionTracing.MISSIONS, this, "OnSaveMission");
 #endif
 		
-		JsonFileLoader<ExpansionMissionEventHorde>.JsonSaveFile( m_FileName, this );
+		ExpansionJsonFileParser<ExpansionMissionEventHorde>.Save( m_FileName, this );
 	}
 
 	override int MaxDefaultMissions()

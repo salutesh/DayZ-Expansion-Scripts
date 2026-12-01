@@ -2,7 +2,25 @@
 //! 1.30+
 modded class MotorbikeScript
 {
+	ref ExpansionTow m_ExpansionTow;
+
 	protected float m_Expansion_FuelCheckTime;
+
+	void BoatScript()
+	{
+		int numTowConnections = Expansion_NumberTowConnections();
+
+		if (numTowConnections > 0)
+		{
+			m_ExpansionTow = new ExpansionTowT<MotorbikeScript>(this, numTowConnections);
+			m_ExpansionTow.Init();
+		}
+	}
+
+	ExpansionTow GetExpansionTow()
+	{
+		return m_ExpansionTow;
+	}
 
 #ifdef EXPANSION_MODSTORAGE
 	override void CF_OnStoreSave(CF_ModStorageMap storage)
@@ -70,17 +88,34 @@ modded class MotorbikeScript
 
 	override void OnContact(string zoneName, vector localPos, IEntity other, Contact data)
 	{
-		m_ExpansionVehicle.OnContact(zoneName, localPos, other, data, m_MomentumPrevTick, m_VelocityPrevTick, m_VehicleContactDamageCoef, m_ContactCache);
+		m_ExpansionVehicle.OnContact(zoneName, localPos, other, data, m_MomentumPrevTick, m_VelocityPrevTick, m_VehicleContactDamageCoef);
 
 		super.OnContact(zoneName, localPos, other, data);
-
-		VehicleContactData.s_OverrideImpulse = -1;
 	}
 
-	override void DamageCrew(float dmg)
+	override protected float GetContactDamageCoef()
 	{
-		dmg *= m_ExpansionVehicle.m_Settings.VehicleCrewDamageMultiplier;
-		super.DamageCrew(dmg);
+		return super.GetContactDamageCoef() * m_ExpansionVehicle.GetContactDamageMultiplier();
+	}
+
+	override protected float GetCrewContactDamageCoef()
+	{
+		return super.GetCrewContactDamageCoef() * m_ExpansionVehicle.m_Settings.VehicleCrewDamageMultiplier;
+	}
+
+	override protected void OnContactCacheProcessed()
+	{
+		super.OnContactCacheProcessed();
+
+		m_ExpansionVehicle.OnContactProcessed();
+	}
+
+	override void EEDelete(EntityAI parent)
+	{
+		super.EEDelete(parent);
+
+		if (m_ExpansionTow)
+			m_ExpansionTow.DestroyTow();
 	}
 
 	override void EEKilled( Object killer )
@@ -88,6 +123,9 @@ modded class MotorbikeScript
 		super.EEKilled( killer );
 
 		m_ExpansionVehicle.OnDestroyed(killer);
+
+		if (m_ExpansionTow)
+			m_ExpansionTow.DestroyTow();
 	}
 
 	override void EOnPostSimulate(IEntity other, float timeSlice)
@@ -255,12 +293,28 @@ modded class MotorbikeScript
 
 	int Expansion_NumberTowConnections()
 	{
-		return 0;
+		return 1;
 	}
 
-	bool Expansion_GetOverlappingTowConnection(vector towPosition, float towRadius, out int index)
+	void Expansion_GetTowConnection(int index, out vector position, out vector size)
 	{
-		return false;
+		vector minMax[2];
+		GetCollisionBox(minMax);
+
+		if (index == 0)
+		{
+			position = Vector(0.0, -minMax[0][1] * 0.15, minMax[1][2] + Expansion_GetTowLength());
+		}
+
+		if (index == 1)
+		{
+			position = Vector(0.0, -minMax[0][1] * 0.15, minMax[0][2] - Expansion_GetTowLength());
+		}
+
+		position[0] = dBodyGetCenterOfMass(this)[0];
+		position[2] = position[2] - dBodyGetCenterOfMass(this)[2];
+
+		size = "0.5 0.5 0.5";
 	}
 
 	vector Expansion_GetTowDirection()
@@ -278,22 +332,12 @@ modded class MotorbikeScript
 		return vector.Zero;
 	}
 
-	EntityAI Expansion_GetTowedEntity()
+	override void OnVariablesSynchronized()
 	{
-		return null;
-	}
+		super.OnVariablesSynchronized();
 
-	bool Expansion_IsTowing()
-	{
-		return false;
-	}
-
-	void Expansion_CreateTow(Object tow, int index)
-	{
-	}
-
-	void Expansion_DestroyTow()
-	{
+		if (m_ExpansionTow)
+			m_ExpansionTow.OnVariablesSynchronized();
 	}
 
 	ExpansionPhysicsState Expansion_GetPhysicsState()
@@ -357,5 +401,22 @@ modded class MotorbikeScript
 	void Expansion_OnGotOut(PlayerBase player, int seatIdx)
 	{
 	}
+
+	// ------------------------------------------------------------------------
+
+	[Obsolete("Use ExpansionTow::CreateTow")]
+	void Expansion_CreateTow(Object tow, int index);
+
+	[Obsolete("Use ExpansionTow::GetTowedEntity")]
+	EntityAI Expansion_GetTowedEntity();
+
+	[Obsolete("Use ExpansionTow::DestroyTow")]
+	void Expansion_DestroyTow();
+
+	[Obsolete("Use ExpansionTow::IsTowing")]
+	bool Expansion_IsTowing();
+
+	[Obsolete("Use ExpansionTow::GetOverlappingTowConnection")]
+	bool Expansion_GetOverlappingTowConnection(vector towPosition, float towRadius, out int index);
 };
 #endif

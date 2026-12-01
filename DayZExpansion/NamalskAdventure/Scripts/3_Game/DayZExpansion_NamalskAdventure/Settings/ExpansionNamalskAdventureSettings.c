@@ -158,7 +158,7 @@ class ExpansionNamalskAdventureSettings: ExpansionNamalskAdventureSettingsBase
 			EXPrint("[ExpansionNamalskAdventureSettings] Load existing setting file:" + EXPANSION_NAMALSKADVENTURE_SETTINGS);
 
 			ExpansionNamalskAdventureSettingsBase settingsBase;
-			JsonFileLoader<ExpansionNamalskAdventureSettingsBase>.JsonLoadFile(EXPANSION_NAMALSKADVENTURE_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionNamalskAdventureSettingsBase>.Load(EXPANSION_NAMALSKADVENTURE_SETTINGS, settingsBase);
 			if (settingsBase.m_Version < VERSION)
 			{
 				ExpansionNamalskAdventureSettings settingsDefault = new ExpansionNamalskAdventureSettings;
@@ -172,7 +172,7 @@ class ExpansionNamalskAdventureSettings: ExpansionNamalskAdventureSettingsBase
 
 					//! Convert loot
 					ExpansionNamalskAdventureSettingsV7 settingsV7;
-					JsonFileLoader<ExpansionNamalskAdventureSettingsV7>.JsonLoadFile(EXPANSION_NAMALSKADVENTURE_SETTINGS, settingsV7);
+					ExpansionJsonFileParser<ExpansionNamalskAdventureSettingsV7>.Load(EXPANSION_NAMALSKADVENTURE_SETTINGS, settingsV7);
 
 					foreach (ExpansionAnomalyDynamicV7 dynamicAnomalyV7: settingsV7.DynamicAnomalies)
 					{
@@ -191,7 +191,7 @@ class ExpansionNamalskAdventureSettings: ExpansionNamalskAdventureSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionNamalskAdventureSettings>.JsonLoadFile(EXPANSION_NAMALSKADVENTURE_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionNamalskAdventureSettings>.Load(EXPANSION_NAMALSKADVENTURE_SETTINGS, this);
 				}
 				
 				if (settingsBase.m_Version < 6)
@@ -210,7 +210,7 @@ class ExpansionNamalskAdventureSettings: ExpansionNamalskAdventureSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionNamalskAdventureSettings>.JsonLoadFile(EXPANSION_NAMALSKADVENTURE_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionNamalskAdventureSettings>.Load(EXPANSION_NAMALSKADVENTURE_SETTINGS, this);
 			}
 		}
 		else
@@ -242,7 +242,7 @@ class ExpansionNamalskAdventureSettings: ExpansionNamalskAdventureSettingsBase
 #endif
 
 		Print("[ExpansionNamalskAdventureSettings] Saving settings");
-		JsonFileLoader<ExpansionNamalskAdventureSettings>.JsonSaveFile(EXPANSION_NAMALSKADVENTURE_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionNamalskAdventureSettings>.Save(EXPANSION_NAMALSKADVENTURE_SETTINGS, this);
 		return true;
 	}
 

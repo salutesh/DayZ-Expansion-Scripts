@@ -261,9 +261,12 @@ class ExpansionHelicopterHud : VehicleHudBase
 		ExpansionVehicleHelicopter simulation = m_CurrentHelicopter.m_Simulation;
 		auto pState = m_CurrentHelicopter.m_State;
 
-		bool legacySim = simulation.m_SimulationMode != ExpansionHelicopterSimulationMode.RotorDisk;
-		bool legacyAirFriction = simulation.m_AirFrictionMode != ExpansionHelicopterSimulationAirFrictionMode.Balanced;
-		bool manualTrim = !simulation.m_AutoTrim;
+		float rotorSpeedTarget = simulation.GetRotorSpeedTarget();
+		float rotorSpeed = simulation.GetRotorSpeed();
+
+		bool legacySim = simulation.GetSimulationMode() != ExpansionHelicopterSimulationMode.RotorDisk;
+		bool legacyAirFriction = simulation.GetAirFrictionMode() != ExpansionHelicopterSimulationAirFrictionMode.Balanced;
+		bool manualTrim = !simulation.GetAutoTrim();
 		string infoText;
 
 		if (legacySim || legacyAirFriction)
@@ -370,16 +373,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 		{
 			infoText += "MANUAL TRIM";
 
-			float trim;
-
-			trim += simulation.m_CyclicForwardTrim;
-			trim += simulation.m_CyclicBackwardTrim;
-			trim += simulation.m_CyclicLeftTrim;
-			trim += simulation.m_CyclicRightTrim;
-			trim += simulation.m_AntiTorqueLeftTrim;
-			trim += simulation.m_AntiTorqueRightTrim;
-
-			if (trim != 0)
+			if (simulation.IsTrimSet())
 				infoText += " SET";
 
 		#ifndef DIAG_DEVELOPER
@@ -417,11 +411,14 @@ class ExpansionHelicopterHud : VehicleHudBase
 		infoText += angularLabel;
 
 		float engineTorquePct;
-		if (simulation.m_RotorSpeedTarget > 0.0)
-			engineTorquePct = simulation.m_EngineTorque / simulation.m_MaxEngineTorque * 100;
+		if (rotorSpeedTarget > 0.0)
+			engineTorquePct = simulation.GetEngineTorque() / simulation.GetMaxEngineTorque() * 100;
 		infoText += " " + Math.Round(engineTorquePct).ToString() + "% TRQ";
-		infoText += " " + Math.Round(simulation.m_RotorSpeed * 100).ToString() + "% RPM";
-		infoText += " " + Math.Round(simulation.m_VRSSeverity * 100).ToString() + "% VRS";
+
+
+		infoText += " " + Math.Round(rotorSpeed * 100).ToString() + "% RPM";
+
+		infoText += " " + Math.Round(simulation.GetVRSSeverity() * 100).ToString() + "% VRS";
 
 		m_InfoLabel.SetText(infoText);
 	#endif
@@ -444,7 +441,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 		if (altMode == ExpansionHelicopterAltitudeMode.AGL)
 		{
 			if (m_CurrentHelicopter.Expansion_EngineIsSpinning())
-				altValue -= simulation.m_SurfaceY;
+				altValue -= simulation.GetSurfaceY();
 			else
 				altValue = 0;
 
@@ -453,7 +450,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 		}
 		else
 		{
-			m_AGL = altValue - simulation.m_SurfaceY;
+			m_AGL = altValue - simulation.GetSurfaceY();
 		}
 
 		float altTE = (altValue / 100) * 360;	//! 10m steps
@@ -468,7 +465,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 		float warningThreshold;
 		float warningValue;
 
-		float vrsSeverity = simulation.m_VRSSeverity;
+		float vrsSeverity = simulation.GetVRSSeverity();
 
 		if (vrsSeverity > 0)
 		{
@@ -477,7 +474,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 			warningValue = vrsSeverity;
 
 			//! Blinking thrust indicator effect when trying to raise collective while limited by VRS
-			if (vrsSeverity > 0.1 && simulation.m_CollectiveTarget > simulation.m_Collective && m_HeliThrustProgressBar.GetColor() == COLOR_WHITE)
+			if (vrsSeverity > 0.1 && simulation.GetCollectiveTarget() > simulation.GetCollective() && m_HeliThrustProgressBar.GetColor() == COLOR_WHITE)
 				m_HeliThrustProgressBar.SetColor(COLOR_RED);
 			else
 				m_HeliThrustProgressBar.SetColor(COLOR_WHITE);
@@ -488,7 +485,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 
 			if (!m_CurrentHelicopter.m_IsLanded)
 			{
-				float rbsSeverity = simulation.m_RBSSeverity;
+				float rbsSeverity = simulation.GetRBSSeverity();
 
 				if (rbsSeverity > 0.0)
 				{
@@ -496,11 +493,11 @@ class ExpansionHelicopterHud : VehicleHudBase
 					warningThreshold = 0.1;
 					warningValue = rbsSeverity;
 				}
-				else if (simulation.m_RotorSpeed > 0.0 && simulation.m_RotorSpeed < 0.95)
+				else if (rotorSpeed > 0.0 && rotorSpeed < 0.95)
 				{
 					warningText = "RPM";
 					warningThreshold = 0.1;
-					warningValue = 1.0 - simulation.m_RotorSpeed;
+					warningValue = 1.0 - rotorSpeed;
 				}
 			}
 		}
@@ -536,17 +533,17 @@ class ExpansionHelicopterHud : VehicleHudBase
 		}
 
 		bool autoHover = simulation.IsAutoHover();
-		bool autoCollective = simulation.m_AutoCollective;
+		bool autoCollective = simulation.IsAutoCollective();
 
 		m_HeliAutoHoverPanel.Show(autoHover);
 		m_HeliAutoCollectivePanel.Show(!autoHover && autoCollective);
 
-		if (autoHover && (simulation.m_RotorSpeedTarget > 0 || simulation.m_RotorSpeed == 0))
+		if (autoHover && (rotorSpeedTarget > 0 || rotorSpeed == 0))
 		{
-			float autoHoverTarget = simulation.m_AutoHoverAltitude;
+			float autoHoverTarget = simulation.GetAutoHoverAltitude();
 
 			if (altMode == ExpansionHelicopterAltitudeMode.AGL)
-				autoHoverTarget -= simulation.m_SurfaceY;
+				autoHoverTarget -= simulation.GetSurfaceY();
 
 			m_HeliALTValue.SetText(Math.Round(altValue).ToString() + "/" + Math.Round(autoHoverTarget).ToString());
 		}
@@ -669,10 +666,10 @@ class ExpansionHelicopterHud : VehicleHudBase
 
 		//! collective/thrust
 		float collective;
-		if ((simulation.m_AutoHover || simulation.m_AutoCollective) && simulation.m_RotorSpeedTarget > 0)
-			collective = simulation.m_CollectiveInterpolated;
+		if ((autoHover || autoCollective) && rotorSpeedTarget > 0)
+			collective = simulation.GetCollectiveInterpolated();
 		else
-			collective = simulation.m_CollectiveTarget;
+			collective = simulation.GetCollectiveTarget();
 
 		m_HeliThrustProgressBar.SetCurrent(collective);
 		float collectivePct = Math.Round(collective * 100);
@@ -699,7 +696,7 @@ class ExpansionHelicopterHud : VehicleHudBase
 			m_HeliThrust100.SetColor(ARGB(255, 160, 160, 160));
 
 	#ifdef DIAG_DEVELOPER
-		float effectiveThrust = collective * simulation.m_RotorSpeed;
+		float effectiveThrust = collective * rotorSpeed;
 		float effectiveThrustDiff = Math.Round((collective - effectiveThrust) * 100);
 
 		if (effectiveThrustDiff > 0)

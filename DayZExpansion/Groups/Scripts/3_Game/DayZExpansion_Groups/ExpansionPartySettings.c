@@ -180,7 +180,7 @@ class ExpansionPartySettings: ExpansionSettingBase
 			ExpansionPartySettings settingsDefault = new ExpansionPartySettings;
 			settingsDefault.Defaults();
 
-			JsonFileLoader<ExpansionPartySettings>.JsonLoadFile(EXPANSION_PARTY_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionPartySettings>.Load(EXPANSION_PARTY_SETTINGS, this);
 
 			if (m_Version < VERSION)
 			{
@@ -243,7 +243,7 @@ class ExpansionPartySettings: ExpansionSettingBase
 	{
 		Print("[ExpansionPartySettings] Saving settings");
 
-		JsonFileLoader<ExpansionPartySettings>.JsonSaveFile( EXPANSION_PARTY_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionPartySettings>.Save( EXPANSION_PARTY_SETTINGS, this );
 
 		return true;
 	}

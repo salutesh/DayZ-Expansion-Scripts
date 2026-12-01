@@ -83,7 +83,7 @@ class ExpansionDamageSystemSettings: ExpansionSettingBase
 		{
 			EXPrint("[ExpansionDamageSystemSettings] Load existing setting file:" + EXPANSION_DAMAGESYSTEM_SETTINGS);
 
-			JsonFileLoader<ExpansionDamageSystemSettings>.JsonLoadFile(EXPANSION_DAMAGESYSTEM_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionDamageSystemSettings>.Load(EXPANSION_DAMAGESYSTEM_SETTINGS, this);
 		}
 		else
 		{
@@ -100,7 +100,7 @@ class ExpansionDamageSystemSettings: ExpansionSettingBase
 
 	override bool OnSave()
 	{
-		JsonFileLoader<ExpansionDamageSystemSettings>.JsonSaveFile(EXPANSION_DAMAGESYSTEM_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionDamageSystemSettings>.Save(EXPANSION_DAMAGESYSTEM_SETTINGS, this);
 
 		return true;
 	}

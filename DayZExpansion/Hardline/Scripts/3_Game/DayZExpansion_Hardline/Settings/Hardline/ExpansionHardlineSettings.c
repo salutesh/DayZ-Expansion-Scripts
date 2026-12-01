@@ -345,7 +345,7 @@ class ExpansionHardlineSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionHardlineSettings] Saving settings");
 
-		JsonFileLoader<ExpansionHardlineSettings>.JsonSaveFile( EXPANSION_HARDLINE_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionHardlineSettings>.Save( EXPANSION_HARDLINE_SETTINGS, this );
 
 		return true;
 	}

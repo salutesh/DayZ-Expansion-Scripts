@@ -133,7 +133,7 @@ class ExpansionCoreSettings: ExpansionSettingBase
 			EXPrint("[ExpansionCoreSettings] Load existing setting file:" + EXPANSION_CORE_SETTINGS);
 
 			string errorMsg;
-			if (!JsonFileLoader<ExpansionCoreSettings>.LoadFile(EXPANSION_CORE_SETTINGS, this, errorMsg))
+			if (!ExpansionJsonFileParser<ExpansionCoreSettings>.LoadEx(EXPANSION_CORE_SETTINGS, this, errorMsg))
 				EXError.Error(this, errorMsg, {});
 
 			if (m_Version < VERSION)
@@ -184,7 +184,7 @@ class ExpansionCoreSettings: ExpansionSettingBase
 		Print("[ExpansionCoreSettings] Saving settings");
 
 		string errorMsg;
-		if (!JsonFileLoader<ExpansionCoreSettings>.SaveFile(EXPANSION_CORE_SETTINGS, this, errorMsg))
+		if (!ExpansionJsonFileParser<ExpansionCoreSettings>.SaveEx(EXPANSION_CORE_SETTINGS, this, errorMsg))
 			EXError.Error(this, errorMsg, {});
 
 		return true;

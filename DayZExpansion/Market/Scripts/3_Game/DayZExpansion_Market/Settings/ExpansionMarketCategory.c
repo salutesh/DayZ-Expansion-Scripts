@@ -147,7 +147,7 @@ class ExpansionMarketCategory
 	// ------------------------------------------------------------
 	void Save()
 	{
-		JsonFileLoader<ExpansionMarketCategory>.JsonSaveFile( EXPANSION_MARKET_FOLDER + m_FileName + ".json", this );
+		ExpansionJsonFileParser<ExpansionMarketCategory>.Save( EXPANSION_MARKET_FOLDER + m_FileName + ".json", this );
 	}
 	
 	// ------------------------------------------------------------

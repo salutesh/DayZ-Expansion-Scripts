@@ -53,7 +53,7 @@ class ExpansionSkins : Managed
 		}
 
 		ExpansionSkin skin = new ExpansionSkin;
-		JsonFileLoader< ExpansionSkin >.JsonLoadFile( path, skin );
+		ExpansionJsonFileParser< ExpansionSkin >.Load( path, skin );
 		
 		m_Skins.Insert( name, skin );
 		m_Order.Insert( name );

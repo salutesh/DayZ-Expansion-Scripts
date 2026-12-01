@@ -529,7 +529,7 @@ class ExpansionAIPatrolSettings: ExpansionAIPatrolSettingsBase
 	{
 		Print("[ExpansionAIPatrolSettings] Saving settings");
 		
-		JsonFileLoader<ExpansionAIPatrolSettings>.JsonSaveFile( EXPANSION_AIPATROL_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionAIPatrolSettings>.Save( EXPANSION_AIPATROL_SETTINGS, this );
 		return true;
 	}
 	

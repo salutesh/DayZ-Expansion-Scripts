@@ -284,6 +284,6 @@ modded class MissionServer
 		    classNames.Insert(name);	
 	    }
 		
-		JsonFileLoader<Param1<array<string>>>.JsonSaveFile("$profile:\\" + mustContain + "ClassNames.json", dump);
+		ExpansionJsonFileParser<Param1<array<string>>>.Save("$profile:\\" + mustContain + "ClassNames.json", dump);
 	}
 };

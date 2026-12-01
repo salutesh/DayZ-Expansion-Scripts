@@ -1,7 +1,25 @@
 #ifndef DAYZ_1_25
 modded class BoatScript
 {
+	ref ExpansionTow m_ExpansionTow;
+
 	protected float m_Expansion_FuelCheckTime;
+
+	void BoatScript()
+	{
+		int numTowConnections = Expansion_NumberTowConnections();
+
+		if (numTowConnections > 0)
+		{
+			m_ExpansionTow = new ExpansionTowT<BoatScript>(this, numTowConnections);
+			m_ExpansionTow.Init();
+		}
+	}
+
+	ExpansionTow GetExpansionTow()
+	{
+		return m_ExpansionTow;
+	}
 
 #ifdef EXPANSION_MODSTORAGE
 	override void CF_OnStoreSave(CF_ModStorageMap storage)
@@ -75,11 +93,22 @@ modded class BoatScript
 		m_ExpansionVehicle.OnItemDetached(item, slot_name);
 	}
 
+	override void EEDelete(EntityAI parent)
+	{
+		super.EEDelete(parent);
+
+		if (m_ExpansionTow)
+			m_ExpansionTow.DestroyTow();
+	}
+
 	override void EEKilled( Object killer )
 	{
 		super.EEKilled( killer );
 
 		m_ExpansionVehicle.OnDestroyed(killer);
+
+		if (m_ExpansionTow)
+			m_ExpansionTow.DestroyTow();
 	}
 
 	override void EOnPostSimulate(IEntity other, float timeSlice)
@@ -236,12 +265,28 @@ modded class BoatScript
 
 	int Expansion_NumberTowConnections()
 	{
-		return 0;
+		return 1;
 	}
 
-	bool Expansion_GetOverlappingTowConnection(vector towPosition, float towRadius, out int index)
+	void Expansion_GetTowConnection(int index, out vector position, out vector size)
 	{
-		return false;
+		vector minMax[2];
+		GetCollisionBox(minMax);
+
+		if (index == 0)
+		{
+			position = Vector(0.0, -minMax[0][1] * 0.15, minMax[1][2] + Expansion_GetTowLength());
+		}
+
+		if (index == 1)
+		{
+			position = Vector(0.0, -minMax[0][1] * 0.15, minMax[0][2] - Expansion_GetTowLength());
+		}
+
+		position[0] = dBodyGetCenterOfMass(this)[0];
+		position[2] = position[2] - dBodyGetCenterOfMass(this)[2];
+
+		size = "0.5 0.5 0.5";
 	}
 
 	vector Expansion_GetTowDirection()
@@ -259,22 +304,12 @@ modded class BoatScript
 		return vector.Zero;
 	}
 
-	EntityAI Expansion_GetTowedEntity()
+	override void OnVariablesSynchronized()
 	{
-		return null;
-	}
+		super.OnVariablesSynchronized();
 
-	bool Expansion_IsTowing()
-	{
-		return false;
-	}
-
-	void Expansion_CreateTow(Object tow, int index)
-	{
-	}
-
-	void Expansion_DestroyTow()
-	{
+		if (m_ExpansionTow)
+			m_ExpansionTow.OnVariablesSynchronized();
 	}
 
 	ExpansionPhysicsState Expansion_GetPhysicsState()
@@ -338,5 +373,22 @@ modded class BoatScript
 	void Expansion_OnGotOut(PlayerBase player, int seatIdx)
 	{
 	}
+
+	// ------------------------------------------------------------------------
+
+	[Obsolete("Use ExpansionTow::CreateTow")]
+	void Expansion_CreateTow(Object tow, int index);
+
+	[Obsolete("Use ExpansionTow::GetTowedEntity")]
+	EntityAI Expansion_GetTowedEntity();
+
+	[Obsolete("Use ExpansionTow::DestroyTow")]
+	void Expansion_DestroyTow();
+
+	[Obsolete("Use ExpansionTow::IsTowing")]
+	bool Expansion_IsTowing();
+
+	[Obsolete("Use ExpansionTow::GetOverlappingTowConnection")]
+	bool Expansion_GetOverlappingTowConnection(vector towPosition, float towRadius, out int index);
 };
 #endif

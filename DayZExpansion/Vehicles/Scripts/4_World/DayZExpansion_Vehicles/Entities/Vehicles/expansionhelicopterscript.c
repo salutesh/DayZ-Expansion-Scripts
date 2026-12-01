@@ -79,6 +79,8 @@ class ExpansionHelicopterScript: CarScript
 	float m_Expansion_EngineRPMMax;
 	float m_Expansion_EngineRPM01;
 
+	bool m_Expansion_RotorContact;
+
 	void ExpansionHelicopterScript()
 	{
 		string path;
@@ -239,7 +241,7 @@ class ExpansionHelicopterScript: CarScript
 			//TODO: teleport to land instead - but please not in autohover mode kthxbye
 
 			//! Makes it land safely after server restart if pilot died/disconnected
-			m_Simulation.m_RotorSpeed = 1;
+			m_Simulation.ForceRotorSpeedFull();
 			dBodyActive(this, ActiveState.ACTIVE);
 		}
 	}
@@ -360,7 +362,7 @@ class ExpansionHelicopterScript: CarScript
 			if (other) //! check done just incase
 				impulseRequired += Math.Max(dBodyGetMass(other), 0.0) * maxVelocityMagnitude * 2.0;
 
-			if (extra.Impulse > impulseRequired || m_State.m_LinearVelocity[1] < -m_Simulation.m_RoughLandingVerticalSpeedThreshold || (m_Simulation.m_RotorSpeed > 0 && (up[1] < 0.0 || extra.RelativeVelocityBefore.LengthSq() >= maxVelocityMagnitude * maxVelocityMagnitude) && !IsLanded()))
+			if (extra.Impulse > impulseRequired || m_State.m_LinearVelocity[1] < -m_ExpansionVehicle.m_Settings.RoughLandingVerticalSpeedThreshold || (m_Simulation.GetRotorSpeed() > 0 && (up[1] < 0.0 || extra.RelativeVelocityBefore.LengthSq() >= maxVelocityMagnitude * maxVelocityMagnitude) && !IsLanded()))
 			{
 #ifdef EXPANSIONVEHICLELOG
 				Print(dot);
@@ -382,42 +384,44 @@ class ExpansionHelicopterScript: CarScript
 
 			//! If heli is upside down, set min speed to 0 to guarantee contact being added to cache in CarScript::OnContact
 			//! (we handle slowing down rotor + actual dmg in CheckcontactCache so we can guarantee a fixed rate)
-			if (up[1] < 0.0 && m_Simulation.m_RotorSpeed > 0)
+			if (up[1] < 0.0 && m_Simulation.GetRotorSpeed() > 0)
 			{
+				m_Expansion_RotorContact = true;
+
 				collisionDmgMinSpeedKmh = m_ExpansionVehicle.m_Settings.CollisionDamageMinSpeedKmh;
 				m_ExpansionVehicle.m_Settings.CollisionDamageMinSpeedKmh = 0;
 
 				float impulse = m_ExpansionVehicle.GetMomentumDelta(m_MomentumPrevTick, m_VelocityPrevTick);  //! Same calc as in Transport::OnContact
-				float dmg = Math.AbsInt(impulse * m_dmgContactCoef);  //! Same calc as in vanilla CarScript::CheckContactCache
+				float dmg = Math.AbsInt(impulse * m_dmgContactCoef);
 
 				//! Make sure dmg is ignored by setting impulse below threshold if main rotor dmg is disabled and below min speed
-				if (!m_Simulation.m_EnableMainRotorDamage)
+				if (!m_ExpansionVehicle.m_Settings.EnableMainRotorDamage)
 				{
-					if (dmg >= GameConstants.CARS_CONTACT_DMG_MIN)
+					if (dmg > 0 && dmg >= ContactDamageMin())
 					{
 						float collisionDmgMinSpeedMs = collisionDmgMinSpeedKmh * 0.277778;  //! Converted to m/s
 
 						if (dmg <= collisionDmgMinSpeedMs * EXPANSION_COLLISION_DMG_MIN_SPEED_TO_DMG_MULT)
 						{
-							VehicleContactData.s_OverrideImpulse = (GameConstants.CARS_CONTACT_DMG_MIN / m_dmgContactCoef) * 0.99;
+							m_ExpansionVehicle.SetContactDamageMultiplier(ContactDamageMin() / dmg * 0.99);
 						}
 						else
 						{
 							float realtiveSpeedBeforeSq = extra.RelativeVelocityBefore.LengthSq();
 							float collisionDmgMinSpeedMsSq = collisionDmgMinSpeedMs * collisionDmgMinSpeedMs;
 							if (realtiveSpeedBeforeSq < collisionDmgMinSpeedMsSq)
-								VehicleContactData.s_OverrideImpulse = (GameConstants.CARS_CONTACT_DMG_MIN / m_dmgContactCoef) * 0.99;
+								m_ExpansionVehicle.SetContactDamageMultiplier(ContactDamageMin() / dmg * 0.99);
 						}
 					}
 				}
 				else if (!IsDamageDestroyed())
 				{
-					//! If main rotor dmg is enabled, set impulse above dmg threshold to guarantee damage
-					if (dmg < GameConstants.CARS_CONTACT_DMG_MIN)
-						VehicleContactData.s_OverrideImpulse = GameConstants.CARS_CONTACT_DMG_MIN / m_dmgContactCoef + 1.0;
+					//! If main rotor dmg is enabled, set multiplier above dmg threshold to guarantee damage
+					if (dmg > 0 && dmg < ContactDamageMin())
+						m_ExpansionVehicle.SetContactDamageMultiplier(ContactDamageMin() / dmg * 1.01);
 				}
 			}
-			else if (m_State.m_LinearVelocity[1] < -m_Simulation.m_RoughLandingVerticalSpeedThreshold)
+			else if (m_State.m_LinearVelocity[1] < -m_ExpansionVehicle.m_Settings.RoughLandingVerticalSpeedThreshold)
 			{
 				//! Harsh landing
 
@@ -433,20 +437,13 @@ class ExpansionHelicopterScript: CarScript
 		}
 	}
 
-	override void CheckContactCache()
+	void HandleRotorContact()
 	{
-		if (m_ContactCache.Count() && m_Simulation.m_RotorSpeed > 0)
+		if (m_Expansion_RotorContact)
 		{
-			vector up = m_State.m_Transform[1];
-
-			//! If heli is upside down, main rotor grinds to a halt and optionally gets damaged if dmg is enabled
-			if (up[1] < 0.0)
-			{
-				m_Simulation.m_RotorSpeed *= 0.97;  //! Rotor grinds to a halt (irrespective if main rotor dmg is enabled)
-			}
+			m_Simulation.HandleRotorContact();
+			m_Expansion_RotorContact = false;
 		}
-
-		super.CheckContactCache();
 	}
 
 	override void EEHitBy(TotalDamageResult damageResult, int damageType, EntityAI source, int component, string dmgZone, string ammo, vector modelPos, float speedCoef)
@@ -502,7 +499,7 @@ class ExpansionHelicopterScript: CarScript
 		}
 
 		//! If explosions are disabled, the heli will just start burning once its health is depleted
-		if (explode && m_Simulation.m_EnableHelicopterExplosions)
+		if (explode && m_ExpansionVehicle.m_Settings.EnableHelicopterExplosions)
 			Explode(DT_EXPLOSION, ammo);
 	}
 
@@ -775,7 +772,7 @@ class ExpansionHelicopterScript: CarScript
 
 		if (IsLanded())
 		{
-			float rotorSpeed = m_Simulation.m_RotorSpeed;
+			float rotorSpeed = m_Simulation.GetRotorSpeed();
 			vector angularVelocity = dBodyGetAngularVelocity(this);
 
 			if (angularVelocity.LengthSq() > 0.0001)
@@ -799,21 +796,23 @@ class ExpansionHelicopterScript: CarScript
 			if (rotorSpeed == 0 && angularVelocity.LengthSq() < 0.0001 && GetVelocity(this).LengthSq() < 0.0001 && !HasCrew())
 				dBodyActive(this, ActiveState.INACTIVE);
 		}
+
+		HandleRotorContact();
 	}
 
 	void Expansion_RotateRotors(float rotorSpeed)
 	{
-		m_Simulation.m_RotorSpeed = rotorSpeed;
+		m_Simulation.SetRotorSpeed(rotorSpeed);
 	}
 
 	override bool Expansion_EngineIsSpinning()
 	{
-		return m_Simulation.m_RotorSpeed > 0;
+		return m_Simulation.GetRotorSpeed() > 0;
 	}
 
 	override float Expansion_GetThrottle()
 	{
-		return m_Simulation.m_RotorSpeed;
+		return m_Simulation.GetRotorSpeed();
 	}
 
 	override float Expansion_GetThrottle(int index)
@@ -821,7 +820,7 @@ class ExpansionHelicopterScript: CarScript
 		if (index == 0)
 			return 0;
 
-		return m_Simulation.m_RotorSpeed;
+		return m_Simulation.GetRotorSpeed();
 	}
 
 	bool Expansion_IsRotorDamaged()
@@ -834,7 +833,7 @@ class ExpansionHelicopterScript: CarScript
 		super.OnAnimationUpdate(pDt);
 
 	#ifndef SERVER
-		if (!m_Simulation.m_Initialized)
+		if (!m_Simulation.IsInitialized())
 			return;
 
 		//! Wind noise
@@ -855,7 +854,7 @@ class ExpansionHelicopterScript: CarScript
 			float sideSpeedRel = Math.Min(Math.AbsFloat(m_State.m_LinearVelocityMS[0]) / (m_State.m_MaxSpeedMS * 0.4), 1.0);
 			float sizeCoef = Math.Min(m_State.m_BoundingRadius / m_Simulation.REFERENCE_BOUNDING_RADIUS * 1.25, 1.5);
 
-			vertSpeedRel *= Math.Lerp(0.75 + m_Simulation.m_VRSSeverity * 0.25, 0, fwdSpeedRel);
+			vertSpeedRel *= Math.Lerp(0.75 + m_Simulation.GetVRSSeverity() * 0.25, 0, fwdSpeedRel);
 			windVolume = Math.Clamp((fwdSpeedRel * 0.75 + vertSpeedRel + sideSpeedRel * 0.75) * sizeCoef, 0, 1.5);
 			windFrequency = Math.Clamp(fwdSpeedRel * 1.5 + vertSpeedRel + sideSpeedRel * 0.75, 0.6, 2.0);
 
@@ -871,12 +870,13 @@ class ExpansionHelicopterScript: CarScript
 		//! Engine RPM for soundshaders
 
 		float rpmTarget01;
+		float rotorSpeed = m_Simulation.GetRotorSpeed();
 
 		if (Expansion_EngineIsOn())
 		{
-			rpmTarget01 = m_Simulation.m_RotorSpeed;
+			rpmTarget01 = rotorSpeed;
 
-			float droopThreshold = 1.0 - m_Simulation.m_CollectiveLoadCoef;
+			float droopThreshold = 1.0 - m_Simulation.GetCollectiveLoadCoef();
 
 			if (m_Expansion_EngineRPM01 >= droopThreshold && rpmTarget01 >= droopThreshold)
 			{
@@ -886,13 +886,16 @@ class ExpansionHelicopterScript: CarScript
 		}
 
 		//! Same rate of change as m_Simulation.m_RotorSpeed during engine start/stop
-		float goingDown = Math.Clamp((-m_State.m_LinearVelocityMS[1] - m_Simulation.m_MinAutoRotateSpeed) / (m_Simulation.m_MaxAutoRotateSpeed - m_Simulation.m_MinAutoRotateSpeed), 0, 1);
+		float descentRate = -m_State.m_LinearVelocityMS[1];
+		vector up = m_State.m_Transform[1];
+		float upSign = Math.Sign(up[1]);
+		float goingDown = m_Simulation.GetAutoRotateSpeed(descentRate, upSign);
 		float brakeRotor = Math.Max(0, -goingDown);
 
 		float change = rpmTarget01 - m_Expansion_EngineRPM01;
 
-		change = Math.Clamp(change, (-0.025 - (brakeRotor * 0.35)) * pDt, m_Simulation.m_EngineStartDuration * pDt);
-		m_Expansion_EngineRPM01 = Math.Clamp(m_Expansion_EngineRPM01 + change, 0, m_Simulation.m_RotorSpeed);
+		change = m_Simulation.GetRotorSpeedChange(change, brakeRotor, pDt);
+		m_Expansion_EngineRPM01 = Math.Clamp(m_Expansion_EngineRPM01 + change, 0, rotorSpeed);
 	#endif
 	}
 
@@ -909,13 +912,13 @@ class ExpansionHelicopterScript: CarScript
 		{
 		case CarSoundCtrl.SPEED:
 		{
-			return m_Simulation.m_RotorSpeed;
+			return m_Simulation.GetRotorSpeed();
 		}
 		case CarSoundCtrl.RPM:
 		{
 			//! Compat with old 3rd-party heli rotor soundshaders using `rpm * speed`
 			if (m_Expansion_EngineRPMMax < 1.0)
-				return m_Simulation.m_RotorSpeed;
+				return m_Simulation.GetRotorSpeed();
 
 			return m_Expansion_EngineRPM01 * m_Expansion_EngineRPMMax;
 		}
@@ -1220,7 +1223,7 @@ class ExpansionHelicopterScript: CarScript
 		{
 			m_Expansion_PilotlessTime = 0;
 
-			if (m_Simulation.m_VRSSeverity > 0.1)
+			if (m_Simulation.GetVRSSeverity() > 0.1)
 			{
 				if (!m_Expansion_HeliWarningSound)
 				{

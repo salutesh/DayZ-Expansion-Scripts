@@ -409,12 +409,12 @@ modded class CarScript
 		m_ExpansionVehicle.OnDelete();
 	}
 
-	override void DamageCrew(float dmg)
+	override protected float GetCrewContactDamageCoef()
 	{
 		if (m_ExpansionVehicle.IsInSafeZone())
-			return;
+			return 0;
 
-		super.DamageCrew(dmg);
+		return super.GetCrewContactDamageCoef();
 	}
 
 	#ifdef EXPANSION_MODSTORAGE

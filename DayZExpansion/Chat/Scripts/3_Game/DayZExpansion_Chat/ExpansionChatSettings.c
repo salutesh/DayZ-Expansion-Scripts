@@ -185,7 +185,7 @@ class ExpansionChatSettings: ExpansionChatSettingsBase
 
 			ExpansionChatSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionChatSettingsBase>.JsonLoadFile(EXPANSION_CHAT_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionChatSettingsBase>.Load(EXPANSION_CHAT_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -198,7 +198,7 @@ class ExpansionChatSettings: ExpansionChatSettingsBase
 
 					ExpansionChatSettingsV1 settings_v1;
 
-					JsonFileLoader<ExpansionChatSettingsV1>.JsonLoadFile(EXPANSION_CHAT_SETTINGS, settings_v1);
+					ExpansionJsonFileParser<ExpansionChatSettingsV1>.Load(EXPANSION_CHAT_SETTINGS, settings_v1);
 
 					ChatColors.Set("SystemChatColor", settings_v1.SystemChatColor);
 					ChatColors.Set("AdminChatColor", settings_v1.AdminChatColor);
@@ -212,7 +212,7 @@ class ExpansionChatSettings: ExpansionChatSettingsBase
 				}
 				else
 				{
-					JsonFileLoader<ExpansionChatSettings>.JsonLoadFile(EXPANSION_CHAT_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionChatSettings>.Load(EXPANSION_CHAT_SETTINGS, this);
 				}
 
 				if (settingsBase.m_Version < 4)
@@ -226,7 +226,7 @@ class ExpansionChatSettings: ExpansionChatSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionChatSettings>.JsonLoadFile(EXPANSION_CHAT_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionChatSettings>.Load(EXPANSION_CHAT_SETTINGS, this);
 			}
 
 			ChatColors.Update();
@@ -249,7 +249,7 @@ class ExpansionChatSettings: ExpansionChatSettingsBase
 	{
 		Print("[ExpansionChatSettings] Saving settings");
 
-		JsonFileLoader<ExpansionChatSettings>.JsonSaveFile( EXPANSION_CHAT_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionChatSettings>.Save( EXPANSION_CHAT_SETTINGS, this );
 
 		return true;
 	}

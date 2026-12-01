@@ -165,9 +165,10 @@ class ExpansionCameraHandler
 
 		if (simulation)
 		{
-			if (simulation.m_VRSSeverity > 0.0)
+			float vrsSeverity = simulation.GetVRSSeverity();
+			if (vrsSeverity > 0.0)
 			{
-				float shakeStrength = pState.m_LinearVelocity[1] / -30.0 * simulation.m_VRSSeverity;
+				float shakeStrength = pState.m_LinearVelocity[1] / -30.0 * vrsSeverity;
 				lrAngleAdd += Math.RandomFloat(-shakeStrength, shakeStrength);
 				udAngleAdd += Math.RandomFloat(-shakeStrength, shakeStrength);
 			}

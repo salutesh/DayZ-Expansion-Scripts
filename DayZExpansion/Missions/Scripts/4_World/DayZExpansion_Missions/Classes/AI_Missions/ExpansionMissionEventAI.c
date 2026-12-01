@@ -318,12 +318,12 @@ class ExpansionMissionEventAI: ExpansionMissionEventBase
 
 	protected override void OnLoadMission()
 	{
-		JsonFileLoader<ExpansionMissionEventAI>.JsonLoadFile( m_FileName, this );
+		ExpansionJsonFileParser<ExpansionMissionEventAI>.Load( m_FileName, this );
 	}
 
 	protected override void OnSaveMission()
 	{
-		JsonFileLoader<ExpansionMissionEventAI>.JsonSaveFile( m_FileName, this );
+		ExpansionJsonFileParser<ExpansionMissionEventAI>.Save( m_FileName, this );
 	}
 	override int MaxDefaultMissions()
 	{

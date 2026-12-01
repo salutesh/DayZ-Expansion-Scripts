@@ -57,7 +57,7 @@ class ExpansionActionRotateRotors: ActionContinuousBase
 		if (!Class.CastTo(heli, target.GetObject()))
 			return false;
 
-		if (heli.m_Simulation.m_RotorSpeed > EXPANSION_ROTOR_ROTATE_SPEED)
+		if (heli.m_Simulation.GetRotorSpeed() > EXPANSION_ROTOR_ROTATE_SPEED)
 			return false;
 
 		if (!GetPermissionsManager().IsAdminToolsToggledOn())

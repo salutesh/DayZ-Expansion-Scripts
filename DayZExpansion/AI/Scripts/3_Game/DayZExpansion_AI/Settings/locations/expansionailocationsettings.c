@@ -147,7 +147,7 @@ class ExpansionAILocationSettings: ExpansionSettingBase
 
 	override bool OnSave()
 	{
-		JsonFileLoader<ExpansionAILocationSettings>.JsonSaveFile(PATH, this);
+		ExpansionJsonFileParser<ExpansionAILocationSettings>.Save(PATH, this);
 		return true;
 	}
 

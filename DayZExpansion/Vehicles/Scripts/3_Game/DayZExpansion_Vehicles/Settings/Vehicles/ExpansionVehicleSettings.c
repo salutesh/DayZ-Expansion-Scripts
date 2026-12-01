@@ -58,7 +58,7 @@ class ExpansionVehicleSettingsV2 : ExpansionVehicleSettingsBase
  */
 class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 {
-	static const int VERSION = 23;
+	static const int VERSION = 24;
 
 	static float ROUGH_LANDING_VERTICAL_SPEED_THRESHOLD_DEFAULT = 3.7;
 
@@ -71,6 +71,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 
 	float PilotlessAutoHoverEngineStopDelaySeconds;
 	float RoughLandingVerticalSpeedThreshold;
+	bool ComputeAccurateVehicleMass;
 
 	float DamagedEngineStartupChancePercent;
 
@@ -149,6 +150,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 		ctx.Read(PilotlessAutoHoverEngineStopDelaySeconds);
 
 		ctx.Read(RoughLandingVerticalSpeedThreshold);
+		ctx.Read(ComputeAccurateVehicleMass);
 
 		ctx.Read(EnableVehicleCovers);
 		ctx.Read(CanCoverWithCargo);
@@ -198,6 +200,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 		ctx.Write(PilotlessAutoHoverEngineStopDelaySeconds);
 
 		ctx.Write(RoughLandingVerticalSpeedThreshold);
+		ctx.Write(ComputeAccurateVehicleMass);
 
 		ctx.Write(EnableVehicleCovers);
 		ctx.Write(CanCoverWithCargo);
@@ -338,7 +341,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 
 			ExpansionVehicleSettingsBase settingsBase;
 
-			JsonFileLoader<ExpansionVehicleSettingsBase>.JsonLoadFile(EXPANSION_VEHICLE_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionVehicleSettingsBase>.Load(EXPANSION_VEHICLE_SETTINGS, settingsBase);
 
 			if (settingsBase.m_Version < VERSION)
 			{
@@ -352,7 +355,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 				else if (settingsBase.m_Version < 4)
 				{
 					ExpansionVehicleSettingsV2 settings_v2;
-					JsonFileLoader<ExpansionVehicleSettingsV2>.JsonLoadFile(EXPANSION_VEHICLE_SETTINGS, settings_v2);
+					ExpansionJsonFileParser<ExpansionVehicleSettingsV2>.Load(EXPANSION_VEHICLE_SETTINGS, settings_v2);
 
 					CopyInternal(settings_v2);
 
@@ -362,7 +365,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 
 				if (settingsBase.m_Version >= 4)
 				{
-					JsonFileLoader<ExpansionVehicleSettings>.JsonLoadFile(EXPANSION_VEHICLE_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionVehicleSettings>.Load(EXPANSION_VEHICLE_SETTINGS, this);
 				}
 				else
 				{
@@ -458,7 +461,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 			}
 			else
 			{
-				JsonFileLoader<ExpansionVehicleSettings>.JsonLoadFile(EXPANSION_VEHICLE_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionVehicleSettings>.Load(EXPANSION_VEHICLE_SETTINGS, this);
 			}
 		}
 		else
@@ -483,7 +486,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 	{
 		Print("[ExpansionVehicleSettings] Saving settings");
 
-		JsonFileLoader<ExpansionVehicleSettings>.JsonSaveFile(EXPANSION_VEHICLE_SETTINGS, this);
+		ExpansionJsonFileParser<ExpansionVehicleSettings>.Save(EXPANSION_VEHICLE_SETTINGS, this);
 
 		return true;
 	}
@@ -551,6 +554,7 @@ class ExpansionVehicleSettings : ExpansionVehicleSettingsV2
 	#endif
 
 		RoughLandingVerticalSpeedThreshold = ROUGH_LANDING_VERTICAL_SPEED_THRESHOLD_DEFAULT;
+		ComputeAccurateVehicleMass = false;
 
 		DamagedEngineStartupChancePercent = 100.0;
 

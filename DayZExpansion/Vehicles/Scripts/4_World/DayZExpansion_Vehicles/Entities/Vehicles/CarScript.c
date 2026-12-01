@@ -141,10 +141,11 @@ modded class CarScript
 	float m_Expansion_HydraulicHosesHealth = -1.0;
 
 	//! 1.30 no longer updates client fluids/engine state if using old networking
+	//! Vanilla quantizes fluid fractions to 8 bits, so we do the same
 	bool m_UseOldNetworking;
-	float m_Expansion_FuelFraction;
-	float m_Expansion_OilFraction;
-	float m_Expansion_CoolantFraction;
+	int m_Expansion_FuelQuantized = 255;
+	int m_Expansion_OilQuantized = 255;
+	int m_Expansion_CoolantQuantized = 255;
 
 	void CarScript()
 	{
@@ -393,11 +394,11 @@ modded class CarScript
 
 		if (m_UseOldNetworking)
 		{
-			RegisterNetSyncVariableFloat("m_Expansion_FuelFraction");
-			RegisterNetSyncVariableFloat("m_Expansion_OilFraction");
+			RegisterNetSyncVariableInt("m_Expansion_FuelQuantized", 0, 255);
+			RegisterNetSyncVariableInt("m_Expansion_OilQuantized", 0, 255);
 
 			if (IsVitalRadiator())
-				RegisterNetSyncVariableFloat("m_Expansion_CoolantFraction");
+				RegisterNetSyncVariableInt("m_Expansion_CoolantQuantized", 0, 255);
 		}
 
 	#ifdef DIAG_DEVELOPER
@@ -594,6 +595,10 @@ modded class CarScript
 		m_BoundingBox[0] = m_State.m_BoundingBox[0];
 		m_BoundingBox[1] = m_State.m_BoundingBox[1];
 		m_MaxSpeedMS = m_State.m_MaxSpeedMS;
+
+		m_Expansion_FuelQuantized = GetFluidFraction(CarFluid.FUEL) * 255;
+		m_Expansion_OilQuantized = GetFluidFraction(CarFluid.OIL) * 255;
+		m_Expansion_CoolantQuantized = GetFluidFraction(CarFluid.COOLANT) * 255;
 
 		g_Game.GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(OnAfterLoadConstantVariables, 100, false);
 
@@ -1597,22 +1602,23 @@ modded class CarScript
 		//! 1.30 no longer updates client fluids/engine state if using old networking
 		if (g_Game.IsServer() && m_UseOldNetworking)
 		{
-			fuel = GetFluidFraction(CarFluid.FUEL);
-			oil = GetFluidFraction(CarFluid.OIL);
+			int fuelQuantized = GetFluidFraction(CarFluid.FUEL) * 255;
+			int oilQuantized = GetFluidFraction(CarFluid.OIL) * 255;
 
+			int coolantQuantized = 255;
 			if (IsVitalRadiator())
-				coolant = GetFluidFraction(CarFluid.COOLANT);
+				coolantQuantized = GetFluidFraction(CarFluid.COOLANT) * 255;
 
 			bool fluidsChanged;
 
-			if (fuel != m_Expansion_FuelFraction || oil != m_Expansion_OilFraction || coolant != m_Expansion_CoolantFraction)
+			if (fuelQuantized != m_Expansion_FuelQuantized || oilQuantized != m_Expansion_OilQuantized || coolantQuantized != m_Expansion_CoolantQuantized)
 				fluidsChanged = true;
 
-			m_Expansion_FuelFraction = fuel;
-			m_Expansion_OilFraction = oil;
+			m_Expansion_FuelQuantized = fuelQuantized;
+			m_Expansion_OilQuantized = oilQuantized;
 
 			if (IsVitalRadiator())
-				m_Expansion_CoolantFraction = coolant;
+				m_Expansion_CoolantQuantized = coolantQuantized;
 
 			if (fluidsChanged)
 				SetSynchDirty();
@@ -1652,7 +1658,7 @@ modded class CarScript
 					}
 
 					if (helicopter)
-						m_Expansion_ExhaustFx[i].Expansion_SetRotorSpeed(helicopter.m_Simulation.m_RotorSpeed);
+						m_Expansion_ExhaustFx[i].Expansion_SetRotorSpeed(helicopter.m_Simulation.GetRotorSpeed());
 				}
 
 				if (IsVitalRadiator() && GetFluidFraction(CarFluid.COOLANT) < 0.5)
@@ -2984,7 +2990,10 @@ modded class CarScript
 
 		m_ExpansionVehicle.OnEngineStop(index);
 
-		SetSynchDirty();
+		if (index > 0)
+			SetEngineZoneReceivedHit(false);  //! Called by vanilla for engine 0. Calls SetSynchDirty as well
+		else
+			SetSynchDirty();
 	}
 
 	//! Get the number of Expansion engines that are on (does NOT include vanilla engine!)
@@ -3280,29 +3289,40 @@ modded class CarScript
 		if (m_UseOldNetworking)
 		{
 			float fuel = GetFluidFraction(CarFluid.FUEL);
-			if (m_Expansion_FuelFraction < fuel)
-			{
-				Leak(CarFluid.FUEL, fuel - m_Expansion_FuelFraction);
-				m_Expansion_FuelFraction = GetFluidFraction(CarFluid.FUEL);
-			}
+			float fuelTarget = m_Expansion_FuelQuantized / 255.0;
+			if (fuelTarget != fuel)
+				Expansion_AdjustFluidByFraction(CarFluid.FUEL, fuelTarget - fuel);
 
 			float oil = GetFluidFraction(CarFluid.OIL);
-			if (m_Expansion_OilFraction < oil)
-			{
-				Leak(CarFluid.OIL, oil - m_Expansion_OilFraction);
-				m_Expansion_OilFraction = GetFluidFraction(CarFluid.OIL);
-			}
+			float oilTarget = m_Expansion_OilQuantized / 255.0;
+			if (oilTarget != oil)
+				Expansion_AdjustFluidByFraction(CarFluid.OIL, oilTarget - oil);
 
 			if (IsVitalRadiator())
 			{
 				float coolant = GetFluidFraction(CarFluid.COOLANT);
-				if (m_Expansion_CoolantFraction < coolant)
-				{
-					Leak(CarFluid.COOLANT, coolant - m_Expansion_CoolantFraction);
-					m_Expansion_CoolantFraction = GetFluidFraction(CarFluid.COOLANT);
-				}
+				float coolantTarget = m_Expansion_CoolantQuantized / 255.0;
+				if (coolantTarget != coolant)
+					Expansion_AdjustFluidByFraction(CarFluid.COOLANT, coolantTarget - coolant);
 			}
 		}
+	}
+
+	/**
+	 * @brief Adjust fluid by fraction. Negative fraction leaks, positive fraction fills.
+	 */
+	void Expansion_AdjustFluidByFraction(CarFluid fluid, float fraction)
+	{
+	#ifdef DIAG_DEVELOPER
+		EXTrace.Print(EXTrace.VEHICLES, this, typename.EnumToString(CarFluid, fluid) + " " + GetFluidFraction(fluid) + " + " + fraction);
+	#endif
+
+		float capacity = GetFluidCapacity(fluid);
+
+		if (fraction < 0)
+			Leak(fluid, -fraction * capacity);
+		else
+			Fill(fluid, fraction * capacity);
 	}
 
 	protected void ExpansionSetupSkins()
@@ -3809,17 +3829,26 @@ modded class CarScript
 
 		ExpansionWorld.CheckTreeContact(other, momentum, true);
 
-		m_ExpansionVehicle.OnContact(zoneName, localPos, other, data, m_MomentumPrevTick, m_VelocityPrevTick, m_dmgContactCoef, m_ContactCache);
+		m_ExpansionVehicle.OnContact(zoneName, localPos, other, data, m_MomentumPrevTick, m_VelocityPrevTick, m_dmgContactCoef);
 
 		super.OnContact(zoneName, localPos, other, data);
-
-		VehicleContactData.s_OverrideImpulse = -1;
 	}
 
-	override void DamageCrew(float dmg)
+	override protected float GetContactDamageCoef()
 	{
-		dmg *= m_ExpansionVehicle.m_Settings.VehicleCrewDamageMultiplier;
-		super.DamageCrew(dmg);
+		return super.GetContactDamageCoef() * m_ExpansionVehicle.GetContactDamageMultiplier();
+	}
+
+	override protected float GetCrewContactDamageCoef()
+	{
+		return super.GetCrewContactDamageCoef() * m_ExpansionVehicle.m_Settings.VehicleCrewDamageMultiplier;
+	}
+
+	override protected void OnContactCacheProcessed()
+	{
+		super.OnContactCacheProcessed();
+
+		m_ExpansionVehicle.OnContactProcessed();
 	}
 
 	override void EEKilled( Object killer )

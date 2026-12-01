@@ -272,7 +272,7 @@ class ExpansionGeneralSettings: ExpansionSettingBase
 			ExpansionGeneralSettings settingsDefault = new ExpansionGeneralSettings;
 			settingsDefault.Defaults();
 
-			JsonFileLoader<ExpansionGeneralSettings>.JsonLoadFile(EXPANSION_GENERAL_SETTINGS, this);
+			ExpansionJsonFileParser<ExpansionGeneralSettings>.Load(EXPANSION_GENERAL_SETTINGS, this);
 
 			HUDColors.Update();
 
@@ -379,7 +379,7 @@ class ExpansionGeneralSettings: ExpansionSettingBase
 	{
 		Print("[ExpansionGeneralSettings] Saving settings");
 
-		JsonFileLoader<ExpansionGeneralSettings>.JsonSaveFile( EXPANSION_GENERAL_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionGeneralSettings>.Save( EXPANSION_GENERAL_SETTINGS, this );
 
 		return true;
 	}

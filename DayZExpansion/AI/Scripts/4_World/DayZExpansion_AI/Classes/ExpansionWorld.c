@@ -646,7 +646,7 @@ modded class ExpansionWorld
 		defaultLootDrop.Insert(prefab);
 
 		string errorMsg;
-		if (!JsonFileLoader<array<ref ExpansionPrefab>>.SaveFile(path, defaultLootDrop, errorMsg))
+		if (!ExpansionJsonFileParser<array<ref ExpansionPrefab>>.SaveEx(path, defaultLootDrop, errorMsg))
 			EXError.Error(this, string.Format("Couldn't save '%1': %2", path, errorMsg), {});
 	}
 };

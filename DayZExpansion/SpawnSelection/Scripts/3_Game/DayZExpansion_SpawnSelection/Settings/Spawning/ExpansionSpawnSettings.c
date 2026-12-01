@@ -203,7 +203,7 @@ class ExpansionSpawnSettings: ExpansionSpawnSettingsBase
 			settingsDefault.Defaults();
 
 			ExpansionSpawnSettingsBase settingsBase;
-			JsonFileLoader<ExpansionSpawnSettingsBase>.JsonLoadFile(EXPANSION_SPAWN_SETTINGS, settingsBase);
+			ExpansionJsonFileParser<ExpansionSpawnSettingsBase>.Load(EXPANSION_SPAWN_SETTINGS, settingsBase);
 			if (settingsBase.m_Version < VERSION)
 			{
 				EXPrint("[ExpansionSpawnSettings] Load - Converting v" + settingsBase.m_Version + " \"" + EXPANSION_SPAWN_SETTINGS + "\" to v" + VERSION);
@@ -215,7 +215,7 @@ class ExpansionSpawnSettings: ExpansionSpawnSettingsBase
 
 				if (settingsBase.m_Version > 1)
 				{
-					JsonFileLoader<ExpansionSpawnSettings>.JsonLoadFile(EXPANSION_SPAWN_SETTINGS, this);
+					ExpansionJsonFileParser<ExpansionSpawnSettings>.Load(EXPANSION_SPAWN_SETTINGS, this);
 				}
 				else
 				{
@@ -261,7 +261,7 @@ class ExpansionSpawnSettings: ExpansionSpawnSettingsBase
 			}
 			else
 			{
-				JsonFileLoader<ExpansionSpawnSettings>.JsonLoadFile(EXPANSION_SPAWN_SETTINGS, this);
+				ExpansionJsonFileParser<ExpansionSpawnSettings>.Load(EXPANSION_SPAWN_SETTINGS, this);
 			}
 		}
 		else
@@ -287,7 +287,7 @@ class ExpansionSpawnSettings: ExpansionSpawnSettingsBase
 	{
 		Print("[ExpansionSpawnSettings] Saving settings");
 
-		JsonFileLoader<ExpansionSpawnSettings>.JsonSaveFile( EXPANSION_SPAWN_SETTINGS, this );
+		ExpansionJsonFileParser<ExpansionSpawnSettings>.Save( EXPANSION_SPAWN_SETTINGS, this );
 
 		return true;
 	}

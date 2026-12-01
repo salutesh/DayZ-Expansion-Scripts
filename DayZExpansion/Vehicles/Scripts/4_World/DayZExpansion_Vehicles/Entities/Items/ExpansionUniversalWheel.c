@@ -1,5 +1,4 @@
 #ifndef EXPANSION_UNIVERSAL_WHEEL_DISABLE
-//TODO: Banana must add support for ExpansionVehicleBase as well
 class ExpansionUniversalWheel: CarWheel
 {
 	override void OnWasAttached( EntityAI parent, int slot_id )

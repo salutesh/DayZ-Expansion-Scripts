@@ -37,7 +37,7 @@ class ExpansionMarketATM_Data
 	{
 		ExpansionMarketATM_Data data = new ExpansionMarketATM_Data;
 		
-		JsonFileLoader<ExpansionMarketATM_Data>.JsonLoadFile(EXPANSION_ATM_FOLDER + name + ".json", data);
+		ExpansionJsonFileParser<ExpansionMarketATM_Data>.Load(EXPANSION_ATM_FOLDER + name + ".json", data);
 
 		data.m_FileName = name;
 		
@@ -46,6 +46,6 @@ class ExpansionMarketATM_Data
 	
 	void Save()
 	{
-		JsonFileLoader<ExpansionMarketATM_Data>.JsonSaveFile(EXPANSION_ATM_FOLDER + m_FileName + ".json", this);
+		ExpansionJsonFileParser<ExpansionMarketATM_Data>.Save(EXPANSION_ATM_FOLDER + m_FileName + ".json", this);
 	}
 }
