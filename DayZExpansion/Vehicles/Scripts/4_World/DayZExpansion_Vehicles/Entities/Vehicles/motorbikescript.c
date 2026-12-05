@@ -6,7 +6,7 @@ modded class MotorbikeScript
 
 	protected float m_Expansion_FuelCheckTime;
 
-	void BoatScript()
+	void MotorbikeScript()
 	{
 		int numTowConnections = Expansion_NumberTowConnections();
 
@@ -319,17 +319,19 @@ modded class MotorbikeScript
 
 	vector Expansion_GetTowDirection()
 	{
-		return vector.Zero;
+		return -GetDirection();
 	}
 
 	float Expansion_GetTowLength()
 	{
-		return 0.0;
+		return 0.4;
 	}
 
 	vector Expansion_GetTowPosition()
 	{
-		return vector.Zero;
+		vector minMax[2];
+		GetCollisionBox(minMax);
+		return Vector(0.0, minMax[0][1] * 0.15, minMax[0][2] - dBodyGetCenterOfMass(this)[2]);
 	}
 
 	override void OnVariablesSynchronized()

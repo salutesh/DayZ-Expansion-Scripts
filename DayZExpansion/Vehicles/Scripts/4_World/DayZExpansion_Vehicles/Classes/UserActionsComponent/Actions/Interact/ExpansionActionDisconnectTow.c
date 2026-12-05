@@ -13,6 +13,7 @@
 class ExpansionActionDisconnectTow : ActionInteractBase
 {
 	bool m_IsWinch;
+	string m_Expansion_TargetDisplayName;
 
 	void ExpansionActionDisconnectTow()
 	{
@@ -29,16 +30,24 @@ class ExpansionActionDisconnectTow : ActionInteractBase
 
 	override string GetText()
 	{
-		if (m_IsWinch)
-			return "#STR_EXPANSION_DISCONNECT_WINCH";
+		string stringId;
 
-		return "#STR_EXPANSION_DISCONNECT_TOW";
+		if (m_IsWinch)
+			stringId = "#STR_EXPANSION_DISCONNECT_WINCH";
+		else
+			stringId = "#STR_EXPANSION_DISCONNECT_TOW";
+
+		string text = Widget.TranslateString(stringId);
+
+		text.Replace("%1", m_Expansion_TargetDisplayName);
+
+		return text;
 	}
 
 	override bool ActionCondition(PlayerBase player, ActionTarget target, ItemBase item)
 	{
 	#ifndef SERVER
-		if ( !player.IsCameraInsideVehicle() || CarDoor.Cast( target.GetObject() ) )
+		if (CarDoor.Cast(target.GetObject()))
 			return false;
 	#endif
 
@@ -49,7 +58,15 @@ class ExpansionActionDisconnectTow : ActionInteractBase
 
 			ExpansionTow tow;
 			if (ExpansionTow.Get(tow, vehicle.GetEntity()))
+			{
+			#ifndef SERVER
+				EntityAI towedEntity = tow.GetTowedEntity();
+				if (towedEntity)
+					m_Expansion_TargetDisplayName = towedEntity.GetDisplayName();
+			#endif
+
 				return tow.IsTowing();
+			}
 		}
 
 		return false;

@@ -392,7 +392,7 @@ modded class CarScript
 		if (ConfigIsExisting("useNewNetworking"))
 			m_UseOldNetworking = !ConfigGetBool("useNewNetworking");
 
-		if (m_UseOldNetworking)
+		if (m_UseOldNetworking && g_Game.IsMultiplayer())
 		{
 			RegisterNetSyncVariableInt("m_Expansion_FuelQuantized", 0, 255);
 			RegisterNetSyncVariableInt("m_Expansion_OilQuantized", 0, 255);
@@ -596,9 +596,11 @@ modded class CarScript
 		m_BoundingBox[1] = m_State.m_BoundingBox[1];
 		m_MaxSpeedMS = m_State.m_MaxSpeedMS;
 
+	#ifdef SERVER
 		m_Expansion_FuelQuantized = GetFluidFraction(CarFluid.FUEL) * 255;
 		m_Expansion_OilQuantized = GetFluidFraction(CarFluid.OIL) * 255;
 		m_Expansion_CoolantQuantized = GetFluidFraction(CarFluid.COOLANT) * 255;
+	#endif
 
 		g_Game.GetCallQueue(CALL_CATEGORY_SYSTEM).CallLater(OnAfterLoadConstantVariables, 100, false);
 
@@ -1600,7 +1602,7 @@ modded class CarScript
 		}
 
 		//! 1.30 no longer updates client fluids/engine state if using old networking
-		if (g_Game.IsServer() && m_UseOldNetworking)
+		if (m_UseOldNetworking && g_Game.IsDedicatedServer())
 		{
 			int fuelQuantized = GetFluidFraction(CarFluid.FUEL) * 255;
 			int oilQuantized = GetFluidFraction(CarFluid.OIL) * 255;
@@ -3286,7 +3288,7 @@ modded class CarScript
 		}
 
 		//! 1.30 no longer updates client fluids/engine state if using old networking
-		if (m_UseOldNetworking)
+		if (m_UseOldNetworking && g_Game.IsClient())
 		{
 			float fuel = GetFluidFraction(CarFluid.FUEL);
 			float fuelTarget = m_Expansion_FuelQuantized / 255.0;

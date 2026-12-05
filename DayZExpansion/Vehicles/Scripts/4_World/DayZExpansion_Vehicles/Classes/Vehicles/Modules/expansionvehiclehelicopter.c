@@ -463,12 +463,14 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 	protected float m_EngineTorque;
 
 	//! Vortex Ring State (VRS) - thrust loss when descending into own downwash
-	protected float m_VRSDescentThreshold = 4.75;   //! m/s (~935 fpm) - VRS begins
-	protected float m_VRSDescentDeep = 9.5;        //! m/s (~1870 fpm) - deep VRS
-	protected float m_VRSAirspeedThreshold = 8.0;  //! m/s (~16kt) - below ETL, VRS possible
+	protected float m_VRSDescentThresholdNominal = 4.75;   //! m/s (~935 fpm) - VRS begins
+	protected float m_VRSDescentDeepNominal = 9.5;        //! m/s (~1870 fpm) - deep VRS
+	protected float m_VRSAirspeedThresholdNominal = 8.0;  //! m/s (~16kt) - below ETL, VRS possible
 	protected float m_VRSThrustLossMax = 0.55;    //! Max thrust reduction in deep VRS (55% loss)
 	protected float m_VRSSeverity;
 	protected float m_VRSBeginAltitude;
+	protected float m_VRSScaleNominal = 1.0;
+	protected float m_VRSScale = 1.0;
 
 	//! Ground Effect - within ~1 rotor diameter (MH-6 ~8m dia, use bounding radius)
 	protected float m_GroundEffectRadius = 1.2;    //! Multiplier of bounding radius for ground effect zone
@@ -844,23 +846,30 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		float _2rhoA = Get2RhoA();
 		float viHoverRef = Math.Sqrt((REFERENCE_MASS * Physics.STANDARD_GRAVITY) / _2rhoA);
 		float viHover = Math.Sqrt((REFERENCE_MASS * radiusScale * Physics.STANDARD_GRAVITY) / _2rhoA);
-		float vrsScale = Math.Max(viHover / viHoverRef, 1.0);
-		m_VRSDescentThreshold *= vrsScale;
-		m_VRSDescentDeep *= vrsScale;
-		m_VRSAirspeedThreshold *= vrsScale;
+		m_VRSScaleNominal = Math.Max(viHover / viHoverRef, 1.0);
 
 		float wobbleFrequencyMult = Math.Pow(Math.Clamp(REFERENCE_BOUNDING_RADIUS / m_Helicopter.m_State.m_BoundingRadius, 0.4, 1.0), 1.75);
 		m_WobbleFrequencyScale *= wobbleFrequencyMult;
 
 	#ifdef DIAG_DEVELOPER
-		Print(vrsScale);
-		Print(m_VRSDescentThreshold);
-		Print(m_VRSDescentDeep);
-		Print(m_VRSAirspeedThreshold);
-
 		Print(wobbleFrequencyMult);
 		Print(m_WobbleFrequencyScale);
 	#endif
+	}
+
+	float GetVRSDescentThreshold()
+	{
+		return m_VRSDescentThresholdNominal * m_VRSScale;
+	}
+
+	float GetVRSDescentDeep()
+	{
+		return m_VRSDescentDeepNominal * m_VRSScale;
+	}
+
+	float GetVRSAirspeedThreshold()
+	{
+		return m_VRSAirspeedThresholdNominal * m_VRSScale;
 	}
 
 	override void SettingsChanged()
@@ -882,19 +891,19 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 			{
 				//! Undo previous adjustment
 				vrsVerticalSpeedScale = Math.Max(m_RoughLandingVerticalSpeedThreshold / ExpansionVehicleSettings.ROUGH_LANDING_VERTICAL_SPEED_THRESHOLD_DEFAULT, 1.0);
-				m_VRSDescentThreshold /= vrsVerticalSpeedScale;
-				m_VRSDescentDeep /= vrsVerticalSpeedScale;
+				m_VRSDescentThresholdNominal /= vrsVerticalSpeedScale;
+				m_VRSDescentDeepNominal /= vrsVerticalSpeedScale;
 			}
 
 			m_RoughLandingVerticalSpeedThreshold = settings.RoughLandingVerticalSpeedThreshold;
 			vrsVerticalSpeedScale = Math.Max(m_RoughLandingVerticalSpeedThreshold / ExpansionVehicleSettings.ROUGH_LANDING_VERTICAL_SPEED_THRESHOLD_DEFAULT, 1.0);
-			m_VRSDescentThreshold *= vrsVerticalSpeedScale;
-			m_VRSDescentDeep *= vrsVerticalSpeedScale;
+			m_VRSDescentThresholdNominal *= vrsVerticalSpeedScale;
+			m_VRSDescentDeepNominal *= vrsVerticalSpeedScale;
 
 		#ifdef DIAG_DEVELOPER
 			Print(vrsVerticalSpeedScale);
-			Print(m_VRSDescentThreshold);
-			Print(m_VRSDescentDeep);
+			Print(m_VRSDescentThresholdNominal);
+			Print(m_VRSDescentDeepNominal);
 		#endif
 		}
 	}
@@ -1480,7 +1489,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		}
 	}
 
-	void UpdateController()
+	protected void UpdateController()
 	{
 		//! Not used ATM
 		m_Controller.SetYaw(m_AntiTorqueTarget);
@@ -1760,6 +1769,8 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 				g_Game.GetNoiseSystem().AddNoise(m_Vehicle, m_NoiseParams);
 			}
 
+			float vrsAirspeedThreshold = m_VRSAirspeedThresholdNominal * m_VRSScaleNominal;
+
 			if (!m_Hit && !pState.m_HasDriver && !IsAutoHover())
 			{
 			#ifndef SERVER
@@ -1792,15 +1803,16 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 					m_AutoHoverSpeed[2] = Math.Clamp(m_AutoHoverSpeed[2] + change, -fSpdMult, fSpdMult);
 				}
 
-				//! One second ahead
-				vector estimatedPosition = pState.EstimatePosition(1.0);
+				vector estimatedPosition = pState.EstimatePosition(1.6);
 				vector estimatedOrientation = pState.EstimateOrientation(1.0);
 				vector targetOrientation = vector.Zero;
 
 				if (m_RotorSpeedTarget > 0 || !pState.m_HasDriver)
 				{
-					if (!pState.m_HaltPhysics)
+					if (!pState.m_HaltPhysics && m_RotorSpeed >= 1.0 - m_CollectiveLoadCoef)
 						change = Math.Clamp(m_AutoHoverAltitude - estimatedPosition[1], -0.25 * pDt * autoDescentLimiter, 0.25 * pDt);
+					else
+						change = 0;
 
 					m_CollectiveTarget = Math.Clamp(m_Collective + change, 0, 1);
 				}
@@ -1814,7 +1826,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 					{
 						//! Attempt automatic recovery if in VRS
 						
-						if (Math.AbsFloat(fwd) < m_VRSAirspeedThreshold * 0.9)
+						if (Math.AbsFloat(fwd) < vrsAirspeedThreshold * 0.9)
 						{
 							//! If fwd speed is less than 90% of VRS airspeed threshold, initiate Vuichard recovery
 							m_OverrideTailForce = true;  //! Engage tail force override for clean bank
@@ -1823,7 +1835,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 						}
 						else
 						{
-							m_AutoHoverSpeed[2] = m_VRSAirspeedThreshold * 2 * Math.Sign(fwd);
+							m_AutoHoverSpeed[2] = vrsAirspeedThreshold * 2 * Math.Sign(fwd);
 							m_CollectiveTarget = 0.01;  //! lower collective if fwd/bwd recovery
 						}
 
@@ -1942,6 +1954,8 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 
 					if (!pState.m_HaltPhysics)
 						change = Math.Clamp(m_AutoHoverAltitude - estimatedPosition2[1], -0.25 * pDt * autoDescentLimiter, 0.25 * pDt);
+					else
+						change = 0;
 
 					m_CollectiveTarget = Math.Clamp(m_Collective + change, 0, 1);
 				}
@@ -1954,19 +1968,20 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 					if (m_VRSSeverity == 0 || m_VRSBeginAltitude == 0)
 					{
 						float descentAccelRate = -pState.m_LinearAccelerationMS[1];
-						if (horiSpeed < m_VRSAirspeedThreshold * 1.5 && ((descentRate > 0 && descentAccelRate > m_VRSDescentThreshold * 0.5 * pDt) || descentRate > m_VRSDescentThreshold * 0.5))
+						float vrsDescentThreshold = m_VRSDescentThresholdNominal * m_VRSScaleNominal;
+						if (horiSpeed < vrsAirspeedThreshold * 1.5 && ((descentRate > 0 && descentAccelRate > vrsDescentThreshold * 0.5 * pDt) || descentRate > vrsDescentThreshold * 0.5))
 						{
 							float collectiveMin;
 
 						#ifdef DIAG_DEVELOPER
 							if (m_SimulationMode == ExpansionHelicopterSimulationMode.Legacy)
-								collectiveMin = ExpansionMath.LinearConversion(3, 12.9, m_VRSDescentThreshold, 0.346, 0.0);
+								collectiveMin = ExpansionMath.LinearConversion(3, 12.9, vrsDescentThreshold, 0.346, 0.0);
 							else if (m_SimulationMode == ExpansionHelicopterSimulationMode.Legacy_Extended)
-								collectiveMin = ExpansionMath.LinearConversion(3, 12.811, m_VRSDescentThreshold, 0.34, 0.0);
+								collectiveMin = ExpansionMath.LinearConversion(3, 12.811, vrsDescentThreshold, 0.34, 0.0);
 							else
 						#endif
 							{
-								collectiveMin = ExpansionMath.LinearConversion(3, 15, m_VRSDescentThreshold, 0.403, 0.0);
+								collectiveMin = ExpansionMath.LinearConversion(3, 15, vrsDescentThreshold, 0.403, 0.0);
 
 								if (m_LiftForceCoef < 1.3)
 								{
@@ -1978,13 +1993,13 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 							}
 
 							//if (pState.m_AltitudeLimiter < 1.0)
-								//collectiveMin = Math.Lerp(collectiveMin, m_Collective, descentRate / (m_VRSDescentThreshold - 0.15) * (2.0 - pState.m_AltitudeLimiter));
+								//collectiveMin = Math.Lerp(collectiveMin, m_Collective, descentRate / (vrsDescentThreshold - 0.15) * (2.0 - pState.m_AltitudeLimiter));
 							//else
-								collectiveMin *= Math.Max(descentRate / m_VRSDescentThreshold, 1.0);  //! VRSProtecPLUS(tm) technology
+								collectiveMin *= Math.Max(descentRate / vrsDescentThreshold, 1.0);  //! VRSProtecPLUS(tm) technology
 
 							collectiveMin = Math.Clamp(collectiveMin, 0.0, 1.0);
 
-							collectiveMin = ExpansionMath.LinearConversion(m_VRSAirspeedThreshold, m_VRSAirspeedThreshold * 1.5, horiSpeed, collectiveMin, m_CollectiveTarget);
+							collectiveMin = ExpansionMath.LinearConversion(vrsAirspeedThreshold, vrsAirspeedThreshold * 1.5, horiSpeed, collectiveMin, m_CollectiveTarget);
 
 							if (m_CollectiveTarget < collectiveMin)
 								m_CollectiveTarget = collectiveMin;  //! Prevent entering VRS by limiting rate of descent
@@ -2144,7 +2159,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		return Math.Clamp(change, (-0.025 - (brakeRotor * 0.35)) * pDt, m_EngineStartDuration * pDt);
 	}
 
-	void Simulate_Legacy(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, out float rbsSeverity)
+	protected void Simulate_Legacy(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, out float rbsSeverity)
 	{
 		float pDt = pState.m_DeltaTime;
 
@@ -2164,7 +2179,15 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 
 			float flightEnvelope[15];
 
+			float radiusScale = pState.m_BoundingRadius / REFERENCE_BOUNDING_RADIUS;
+			float _2rhoA = Get2RhoA();
+			float viHoverRef = Math.Sqrt(((REFERENCE_MASS + pState.m_AdditionalMass) * Physics.STANDARD_GRAVITY) / _2rhoA);
+			float viHover = Math.Sqrt(((REFERENCE_MASS + pState.m_AdditionalMass) * radiusScale * Physics.STANDARD_GRAVITY) / _2rhoA);
+
 			//! VRS
+
+			ComputeVRSScale(pState, _2rhoA, viHoverRef, viHover);
+
 			float descentRate = -pState.m_LinearVelocityMS[1];  //! positive = descending
 
 			ComputeVRSSeverity(descentRate, horiSpeed, nearGround, pDt);
@@ -2208,8 +2231,10 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 
 			float totalThrust;
 
-			if (m_VRSSeverity > 0 && descentRate > m_VRSDescentDeep)
-				totalThrust = pState.m_Mass * Physics.STANDARD_GRAVITY * (descentRate / m_VRSDescentDeep) * vrsThrustMult;
+			float vrsDescentDeep = GetVRSDescentDeep();
+
+			if (m_VRSSeverity > 0 && descentRate > vrsDescentDeep)
+				totalThrust = pState.m_Mass * Physics.STANDARD_GRAVITY * (descentRate / vrsDescentDeep) * vrsThrustMult;
 			else
 				totalThrust = collectiveCoef * vrsThrustMult * rbsThrustMult * pState.m_AltitudeLimiter * m_RotorSpeed * m_RotorSpeed * m_LiftForceCoef * pState.m_Mass;
 
@@ -2217,7 +2242,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		}
 	}
 
-	void Simulate_Common(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, float perpendicular, float rbsSeverity)
+	protected void Simulate_Common(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, float perpendicular, float rbsSeverity)
 	{
 		float pDt = pState.m_DeltaTime;
 
@@ -2624,7 +2649,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		}
 	}
 
-	void PreventSinkingInOcean(ExpansionPhysicsState pState, inout vector force, inout vector torque)
+	protected void PreventSinkingInOcean(ExpansionPhysicsState pState, inout vector force, inout vector torque)
 	{
 		bool isAboveWater;
 		float buoyancyForce = ExpansionPhysics.CalculateBuoyancyAtPosition(pState.m_Transform[3], 2.0, pState.m_Mass, 2.0, pState.m_LinearVelocity, isAboveWater);
@@ -2642,7 +2667,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		force += Vector(0, buoyancyForce, 0);
 	}
 
-	void UpdateGovernor(float dt)
+	protected void UpdateGovernor(float dt)
 	{
 		float rpmError = m_MainRotorOmegaNominal - m_MainRotorOmega;
 
@@ -2657,7 +2682,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		m_EngineTorque = Math.Clamp(m_EngineTorque, 0, m_MaxEngineTorque);
 	}
 
-	void UpdateRotorRPM(float dt)
+	protected void UpdateRotorRPM(float dt)
 	{
 		float rotorAlpha = (m_EngineTorque - m_MainRotorTorque) / m_MainRotorInertia;
 		m_MainRotorOmega += rotorAlpha * dt;
@@ -2685,7 +2710,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 	}
 
 	//! Rotor-disk / blade-element model (A3 RotorLib-style)
-	void Simulate_RotorDisk(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, float perpendicular, out float rbsSeverity)
+	protected void Simulate_RotorDisk(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed, float perpendicular, out float rbsSeverity)
 	{
 		float pDt = pState.m_DeltaTime;
 
@@ -2756,6 +2781,8 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 
 		//! Expansion MH-6: VRS enter @ -4.75 m/s (34% collective), RoD @ 55% collective -13 m/s, final RoD -18 m/s, overpower @ ~70% collective
 		//! Expansion Merlin: VRS enter @ -6.51 m/s (28% collective), final RoD -23 m/s
+
+		ComputeVRSScale(pState, _2rhoA, viHoverRef, viHover);
 
 		float descentRate = -vv;
 
@@ -3033,14 +3060,42 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		}
 	}
 
-	void ComputeVRSSeverity(float descentRate, float horiSpeed, float groundEffect, float pDt)
+	protected void ComputeVRSScale(ExpansionPhysicsState pState, float _2rhoA, float viHoverRef, float viHover)
+	{
+		float vrsScale = viHover / viHoverRef;
+
+		if (pState.m_AdditionalMass > 0)
+		{
+			float viHoverNominal = Math.Sqrt((REFERENCE_MASS * Physics.STANDARD_GRAVITY) / _2rhoA);
+			vrsScale *= viHoverRef / viHoverNominal;
+		}
+
+		if (m_Helicopter.m_ExpansionTow)
+		{
+			EntityAI tow = m_Helicopter.m_ExpansionTow.GetTowedEntity();
+			if (tow)
+			{
+				float towMass = dBodyGetMass(tow);
+				float viHoverTow = Math.Sqrt(((REFERENCE_MASS + pState.m_AdditionalMass + towMass) * Physics.STANDARD_GRAVITY) / _2rhoA);
+				vrsScale *= viHoverTow / viHoverRef;
+			}
+		}
+
+		m_VRSScale = Math.Max(vrsScale, 1.0);
+	}
+
+	protected void ComputeVRSSeverity(float descentRate, float horiSpeed, float groundEffect, float pDt)
 	{
 		float vrsSeverity;
 
-		if (m_RotorSpeedTarget > 0 && descentRate > m_VRSDescentThreshold && horiSpeed < m_VRSAirspeedThreshold && m_RotorSpeed > 0.3 && (m_VRSSeverity > 0 || (groundEffect == 1.0 && descentRate < m_VRSDescentDeep + (m_VRSDescentDeep - m_VRSDescentThreshold))))
+		float vrsDescentThreshold = GetVRSDescentThreshold();
+		float vrsAirspeedThreshold = GetVRSAirspeedThreshold();
+		float vrsDescentDeep = GetVRSDescentDeep();
+
+		if (m_RotorSpeedTarget > 0 && descentRate > vrsDescentThreshold && horiSpeed < vrsAirspeedThreshold && m_RotorSpeed > 0.3 && (m_VRSSeverity > 0 || (groundEffect == 1.0 && descentRate < vrsDescentDeep + (vrsDescentDeep - vrsDescentThreshold))))
 		{
-			vrsSeverity = Math.Clamp((descentRate - m_VRSDescentThreshold) / (m_VRSDescentDeep - m_VRSDescentThreshold), 0.0, 1.0);
-			vrsSeverity *= 1.0 - (horiSpeed / m_VRSAirspeedThreshold);  //! Less VRS at higher airspeed
+			vrsSeverity = Math.Clamp((descentRate - vrsDescentThreshold) / (vrsDescentDeep - vrsDescentThreshold), 0.0, 1.0);
+			vrsSeverity *= 1.0 - (horiSpeed / vrsAirspeedThreshold);  //! Less VRS at higher airspeed
 			float smoothStep = vrsSeverity * vrsSeverity * (3.0 - 2.0 * vrsSeverity);
 			vrsSeverity = 0.2 * vrsSeverity + 0.8 * smoothStep;
 			vrsSeverity *= ExpansionMath.PowerConversion(0.0, 1.0, m_Collective, 0.0, 2.0, 3.0);  //! higher collective = worse VRS
@@ -3150,7 +3205,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		return collectiveTransition + Math.Clamp(t, 0.0, 1.0) * collectiveRemaining;
 	}
 
-	void ApplyHoverInstability(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed)
+	protected void ApplyHoverInstability(ExpansionPhysicsState pState, inout vector force, inout vector torque, float horiSpeed)
 	{
 		//! Stabilize automatically as forward speed increases
 		float speedThresh = 11.111111;  //! 40 km/h
@@ -3635,7 +3690,7 @@ sealed class ExpansionVehicleHelicopter : ExpansionVehicleModule
 		}
 	}
 
-	void ReleaseTrim()
+	protected void ReleaseTrim()
 	{
 		m_CyclicForwardTrim = 0.0;
 		m_CyclicBackwardTrim = 0.0;

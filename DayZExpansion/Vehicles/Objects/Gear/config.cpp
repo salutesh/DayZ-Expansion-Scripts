@@ -717,6 +717,34 @@ class CfgVehicles
 			};
 		};
 	};
+
+	class ExpansionWreckingBall: Inventory_Base
+	{
+		scope=2;
+		displayName="$STR_EXPANSION_VEHICLES_WRECKINGBALL";
+		descriptionShort="$STR_EXPANSION_VEHICLES_WRECKINGBALL_DESC";
+		model="DayZExpansion\Vehicles\Objects\Gear\wreckingball.p3d";
+		itemBehaviour=0;
+		itemSize[]={10,100};
+		carveNavmesh=1;
+		weight=1000000;
+		physLayer="item_large";
+		overrideDrawArea="3.0";
+		forceFarBubble="true";
+		hiddenSelections[]={"camo", "handle", "ball"};
+		hiddenSelectionsTextures[]=
+		{
+			"DayZExpansion\Vehicles\Objects\Gear\data\wreckingball_co.paa",
+			"DayZExpansion\Vehicles\Objects\Gear\data\wreckingball_co.paa",
+			"DayZExpansion\Vehicles\Objects\Gear\data\wreckingball_co.paa"
+		};
+		hiddenSelectionsMaterials[]=
+		{
+			"DayZExpansion\Vehicles\Objects\Gear\data\wreckingball.rvmat",
+			"DayZExpansion\Vehicles\Objects\Gear\data\wreckingball.rvmat",
+			"DayZExpansion\Vehicles\Objects\Gear\data\wreckingball.rvmat"
+		};
+	};
 	class CarWheel;
 	class ExpansionSpraycanGreen;
 	class ExpansionSpraycanBlueline;

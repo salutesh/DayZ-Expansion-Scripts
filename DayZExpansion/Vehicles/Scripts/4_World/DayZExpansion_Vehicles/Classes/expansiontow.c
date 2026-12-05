@@ -16,7 +16,7 @@ class ExpansionTow
 	{
 		m_NumberTowConnections = numberTowConnections;
 
-		for (int i = 0; i < NumberTowConnections(); i++)
+		for (int i = 0; i < numberTowConnections; ++i)
 		{
 			m_Connections[i] = new ExpansionTowConnection();
 		}
@@ -140,7 +140,7 @@ class ExpansionTow
 		m_IsTowing = true;
 		m_TowConnectionIndex = index;
 
-		bool success = childTow.OnTowCreated(GetEntity(), GetTowPosition(), m_TowConnectionIndex);
+		bool success = childTow.OnTowCreated(this, GetTowPosition(), m_TowConnectionIndex);
 
 		if (!success)
 		{
@@ -158,42 +158,72 @@ class ExpansionTow
 		}
 	}
 
+	[Obsolete("Use OnTowCreated(ExpansionTow parentTow, ...)")]
 	/*private*/ bool OnTowCreated(Object parent, vector towPos, int index)
+	{
+		ExpansionTow parentTow = ExpansionTow.Get(parent);
+		return OnTowCreated(parentTow, towPos, index);
+	}
+
+	/*private*/ bool OnTowCreated(ExpansionTow parentTow, vector towPos, int index)
 	{
 		if (index < 0 || index >= NumberTowConnections())
 			return false;
 
+		EntityAI parent = parentTow.GetEntity();
+		EntityAI child = GetEntity();
+
 		vector connectionPoint;
-		vector connectionSize;  //! TODO: Unused. Remove?
 
 		ExpansionVehicle parentVehicle;
 		if (ExpansionVehicle.Get(parentVehicle, parent) && parentVehicle.IsHelicopter())
 		{
-			//! For helicopters, we want the towed entity dangling from center of mass, not from the front
-			connectionPoint = dBodyGetCenterOfMass(parent);
-
+			//! For helicopters, we want the towed entity dangling from model center, not from the front
+			//! @note using center of mass here is wrong and can result in joint being skewed to the side
 			vector minMax[2];
-			if (parent.GetCollisionBox(minMax))
-				connectionPoint[1] = connectionPoint[1] + minMax[1][1];
+			if (child.GetCollisionBox(minMax))
+				connectionPoint[1] = minMax[1][1] * 0.5;
+
+			vector matrix1[4] = {vector.Aside, vector.Up, vector.Forward, vector.Zero};
+			matrix1[3] = connectionPoint;
+
+			towPos[1] = -parent.GetPhysics().GetCenterOfMass()[1];
+
+			vector matrix2[4] = {vector.Aside, vector.Up, vector.Forward, vector.Zero};
+			matrix2[3] = towPos;
+			
+			//! TODO: PhysicsJoint API doesn't work. Revisit this later when fixed in base game
+			//Physics6DOFJoint joint = PhysicsJoint.Create6DOF(child, parent, matrix1, matrix2, false, 0.1);
+			dJoint joint = dJointCreate6DOF(child, parent, matrix1, matrix2, false, 0.1);
+
+			float towLength = parentTow.GetTowLength();
+			//joint.SetLimit(1, 0, towLength);
+			dJoint6DOFSetLimit(joint, 1, 0, towLength);
+
+			m_Connections[index].m_Joint = joint;
 		}
 		else
 		{
+			vector connectionSize;
 			GetTowConnection(index, connectionPoint, connectionSize);
+
+			//! TODO: PhysicsJoint API doesn't work. Revisit this later when fixed in base game
+			//m_Connections[index].m_Joint = PhysicsJoint.CreateBallSocket(parent, child, towPos, connectionPoint, false, 0.1);
+			m_Connections[index].m_Joint = dJointCreateBallSocket(parent, child, towPos, connectionPoint, false, 0.1);
 		}
 
 		m_TowConnectionSynchMask |= 1 << index;
 		m_TowConnectionMask = m_TowConnectionSynchMask;
 
-		m_Connections[index].m_Joint = dJointCreateBallSocket(parent, GetEntity(), towPos, connectionPoint, false, 0.1);
 		m_Connections[index].m_Parent = EntityAI.Cast(parent);
 		m_Connections[index].m_Attached = true;
 
 		ExpansionVehicle vehicle;
-		if (ExpansionVehicle.Get(vehicle, GetEntity()))
+		if (ExpansionVehicle.Get(vehicle, child))
 			vehicle.OnTowCreated();
 
 		if (g_Game.IsServer())
-			GetEntity().SetSynchDirty();
+			child.SetSynchDirty();
 
 		return true;
 	}

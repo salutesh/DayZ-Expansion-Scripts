@@ -25,6 +25,7 @@ class ExpansionActionConnectTowData : ActionData
 class ExpansionActionConnectTow : ActionInteractBase
 {
 	bool m_IsWinch;
+	string m_Expansion_TargetDisplayName;
 
 	void ExpansionActionConnectTow()
 	{
@@ -47,10 +48,18 @@ class ExpansionActionConnectTow : ActionInteractBase
 
 	override string GetText()
 	{
-		if (m_IsWinch)
-			return "#STR_EXPANSION_CONNECT_WINCH";
+		string stringId;
 
-		return "#STR_EXPANSION_CONNECT_TOW";
+		if (m_IsWinch)
+			stringId = "#STR_EXPANSION_CONNECT_WINCH";
+		else
+			stringId = "#STR_EXPANSION_CONNECT_TOW";
+
+		string text = Widget.TranslateString(stringId);
+
+		text.Replace("%1", m_Expansion_TargetDisplayName);
+
+		return text;
 	}
 
 	override void WriteToContext(ParamsWriteContext ctx, ActionData action_data)
@@ -167,13 +176,20 @@ class ExpansionActionConnectTow : ActionInteractBase
 			return false;
 
 	#ifndef SERVER
-		if ( !player.IsCameraInsideVehicle() || CarDoor.Cast( target.GetObject() ) )
+		if (CarDoor.Cast(target.GetObject()))
 			return false;
 	#endif
 
 		Object toTow;
 		int index;
-		return GetObjectToTow(player, toTow, index);
+		bool ret = GetObjectToTow(player, toTow, index);
+
+	#ifndef SERVER
+		if (ret)
+			m_Expansion_TargetDisplayName = toTow.GetDisplayName();
+	#endif
+
+		return ret;
 	}
 
 	override void OnStartServer(ActionData action_data)
